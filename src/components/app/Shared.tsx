@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { CountUp, spotlightHandlers } from "@/components/motion/primitives";
+import { CountUp } from "@/components/motion/primitives";
 import { Activity, Ban, Check, CircleCheck, Copy, Hourglass, Settings, ShieldCheck, Wallet, CircleX } from "lucide-react";
 import { PaymentBadge } from "@/components/ui/Badge";
 import { useToast } from "@/components/ui/Toast";
@@ -11,10 +11,10 @@ import { cn, copyText, formatDateTime, shortHex, timeAgo, usd } from "@/lib/util
 
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h1 className="text-3xl font-semibold">{title}</h1>
-        {description && <p className="mt-1 text-sm text-muted">{description}</p>}
+    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        <h1 className="text-[30px] leading-tight tracking-[-0.02em] text-ink">{title}</h1>
+        {description && <p className="mt-1.5 text-[15px] text-ink-2">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -34,21 +34,17 @@ export function KpiCard({
   format?: (n: number) => string;
   sub?: string;
   accent?: "blue" | "orange";
-  /** The single most important number on the screen. Gets the tangerine pulse ring. */
+  /** The single most important number on the screen. Set in tangerine. */
   hero?: boolean;
 }) {
   return (
-    <div
-      className={cn("card spotlight relative overflow-hidden p-4", hero && "border-tangerine/50", accent === "blue" && "halo-edge")}
-      {...spotlightHandlers()}
-    >
-      {accent === "orange" && <div className="absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-tangerine to-transparent" aria-hidden />}
-      <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">{label}</p>
-      <div className="mt-2 flex items-center gap-3">
-        {hero && <span className="h-2.5 w-2.5 shrink-0 animate-pulse-ring rounded-full bg-tangerine" aria-hidden />}
-        <CountUp value={value} format={format} className={cn("font-mono text-2xl font-medium", hero && "text-tangerine")} />
-      </div>
-      {sub && <p className="mt-1 truncate text-xs text-muted">{sub}</p>}
+    <div className={cn("rounded-xl border bg-paper-2 p-4", hero ? "border-signal/50" : "border-ink/10")}>
+      <p className="flex items-center gap-2 text-[13px] text-ink-2">
+        {accent && <span aria-hidden className={cn("h-2 w-2 rounded-[3px]", accent === "blue" ? "bg-accent" : "bg-signal")} />}
+        {label}
+      </p>
+      <CountUp value={value} format={format} className={cn("mt-2 block font-mono text-[26px] leading-none", hero ? "text-signal-ink" : "text-ink")} />
+      {sub && <p className="mt-2 truncate text-[13px] text-muted">{sub}</p>}
     </div>
   );
 }
@@ -66,11 +62,11 @@ export function CopyButton({ value, label = "Copy" }: { value: string; label?: s
           window.setTimeout(() => setDone(false), 1400);
         }
       }}
-      className="rounded p-1 text-muted hover:bg-white/[0.06] hover:text-fg"
+      className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted hover:bg-ink/[0.06] hover:text-ink"
       aria-label={label}
       title={label}
     >
-      {done ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
+      {done ? <Check className="h-3.5 w-3.5 text-ok-ink" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
     </button>
   );
 }
@@ -78,17 +74,17 @@ export function CopyButton({ value, label = "Copy" }: { value: string; label?: s
 export function BudgetBar({ used, limit, label }: { used: number; limit: number; label?: string }) {
   const pct = limit > 0 ? Math.min(100, (used / limit) * 100) : 0;
   return (
-    <div className="min-w-[140px]">
-      <div className="flex justify-between font-mono text-[11px] text-muted">
-        <span>{label ?? usd(used)}</span>
-        <span>{usd(limit)}</span>
+    <div className="min-w-[150px]">
+      <div className="flex justify-between gap-2 font-mono text-[12px]">
+        <span className="text-ink">{label ?? usd(used)}</span>
+        <span className="text-muted">{usd(limit)}</span>
       </div>
-      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-raised">
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink/10" role="img" aria-label={`${Math.round(pct)}% of ${usd(limit)} used`}>
         <motion.div
-          className={cn("h-full rounded-full", pct > 85 ? "bg-tangerine" : "bg-gradient-to-r from-electric/70 to-electric-300")}
-          initial={{ width: 0 }}
-          animate={{ width: `${pct}%` }}
-          transition={{ type: "spring", stiffness: 90, damping: 20 }}
+          className={cn("h-full origin-left rounded-full", pct > 85 ? "bg-signal" : "bg-accent")}
+          initial={false}
+          animate={{ scaleX: pct / 100 }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         />
       </div>
     </div>
@@ -98,8 +94,8 @@ export function BudgetBar({ used, limit, label }: { used: number; limit: number;
 export function EmptyState({ title, body }: { title: string; body?: string }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-      <p className="text-sm font-medium">{title}</p>
-      {body && <p className="mt-1 text-sm text-muted">{body}</p>}
+      <p className="text-[15px] font-medium text-ink">{title}</p>
+      {body && <p className="mt-1 text-sm text-ink-2">{body}</p>}
     </div>
   );
 }
@@ -123,13 +119,13 @@ export function PaymentsTable({ payments, agents, vendors, onResolve, hideAgent 
     <div className="overflow-x-auto">
       <table className="w-full min-w-[760px] text-sm">
         <thead>
-          <tr className="border-b border-white/[0.06] text-left text-[11px] uppercase tracking-[0.14em] text-muted">
-            <th className="px-4 py-3 font-medium">Time</th>
-            {!hideAgent && <th className="px-4 py-3 font-medium">Agent</th>}
-            <th className="px-4 py-3 font-medium">Vendor</th>
-            <th className="px-4 py-3 text-right font-medium">Amount</th>
-            <th className="px-4 py-3 font-medium">Status</th>
-            <th className="px-4 py-3 font-medium">Reason</th>
+          <tr className="border-b border-ink/10 text-left text-[13px] text-muted">
+            <th className="px-4 py-3 font-normal">Time</th>
+            {!hideAgent && <th className="px-4 py-3 font-normal">Agent</th>}
+            <th className="px-4 py-3 font-normal">Vendor</th>
+            <th className="px-4 py-3 text-right font-normal">Amount</th>
+            <th className="px-4 py-3 font-normal">Status</th>
+            <th className="px-4 py-3 font-normal">Reason</th>
           </tr>
         </thead>
         <tbody>
@@ -140,17 +136,17 @@ export function PaymentsTable({ payments, agents, vendors, onResolve, hideAgent 
               <motion.tr
                 key={p.id}
                 layout="position"
-                initial={{ opacity: 0, backgroundColor: "rgba(43,91,255,0.18)" }}
-                animate={{ opacity: 1, backgroundColor: "rgba(43,91,255,0)" }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.6 }}
-                className="border-b border-white/[0.05] last:border-0 hover:!bg-white/[0.025]"
+                transition={{ duration: 0.3 }}
+                className="border-b border-ink/[0.07] last:border-0 hover:bg-ink/[0.03]"
               >
-                <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-muted">{formatDateTime(p.createdAt)}</td>
+                <td className="whitespace-nowrap px-4 py-3 text-[13px] text-muted">{formatDateTime(p.createdAt)}</td>
                 {!hideAgent && (
-                  <td className="px-4 py-3">
+                  <td className="whitespace-nowrap px-4 py-3">
                     {agent ? (
-                      <Link to={`/app/agents/${agent.id}`} className="font-mono text-xs text-fg hover:text-electric-300">
+                      <Link to={`/app/agents/${agent.id}`} className="font-mono text-[13px] text-ink hover:text-accent-ink">
                         {agent.name}
                       </Link>
                     ) : (
@@ -158,21 +154,21 @@ export function PaymentsTable({ payments, agents, vendors, onResolve, hideAgent 
                     )}
                   </td>
                 )}
-                <td className="px-4 py-3 text-muted">{vendorName.get(p.vendorId) ?? p.vendorId}</td>
-                <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular-nums">{usd(p.amount)}</td>
+                <td className="px-4 py-3 text-ink-2">{vendorName.get(p.vendorId) ?? p.vendorId}</td>
+                <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular-nums text-ink">{usd(p.amount)}</td>
                 <td className="px-4 py-3">
                   <PaymentBadge status={p.status} />
                 </td>
                 <td className="px-4 py-3">
                   {p.status === "pending" && onResolve ? (
                     <div className="flex items-center gap-2">
-                      <span className="hidden text-xs text-muted xl:inline">{p.reason}</span>
+                      <span className="hidden text-[13px] text-muted xl:inline">{p.reason}</span>
                       <button
                         onClick={() => {
                           onResolve(p.id, "approve");
                           toast({ title: "Payment approved", description: `${usd(p.amount)} paid from the cash buffer` });
                         }}
-                        className="rounded-md border border-success/40 px-2 py-1 text-xs text-success hover:bg-success/10"
+                        className="inline-flex h-8 items-center rounded-md bg-accent px-3 text-[13px] font-medium text-paper-2 hover:bg-accent/90"
                       >
                         Approve
                       </button>
@@ -181,25 +177,26 @@ export function PaymentsTable({ payments, agents, vendors, onResolve, hideAgent 
                           onResolve(p.id, "reject");
                           toast({ title: "Payment rejected", tone: "info" });
                         }}
-                        className="rounded-md border border-line px-2 py-1 text-xs text-muted hover:bg-raised hover:text-fg"
+                        className="inline-flex h-8 items-center rounded-md border border-ink/20 px-3 text-[13px] text-ink-2 hover:bg-ink/[0.05] hover:text-ink"
                       >
                         Reject
                       </button>
                     </div>
                   ) : (
                     <div className="flex items-center gap-2">
-                      <span className={cn("text-xs", p.status === "blocked" ? "text-tangerine-300" : "text-muted")}>{p.reason}</span>
+                      <span className={cn("text-[13px]", p.status === "blocked" ? "text-signal-ink" : "text-muted")}>{p.reason}</span>
                       {p.settlement?.status === "confirmed" && p.settlement.hash ? (
                         <a
                           href={`https://sepolia.basescan.org/tx/${p.settlement.hash}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="whitespace-nowrap rounded-md border border-electric/40 px-1.5 py-0.5 font-mono text-[10px] text-electric-300 hover:bg-electric/10"
+                          className="whitespace-nowrap rounded-md border border-accent/50 px-1.5 py-0.5 text-[12px] text-accent-ink hover:bg-accent/10"
+                          aria-label="View the settlement on BaseScan (opens in a new tab)"
                         >
-                          on-chain ↗
+                          On-chain
                         </a>
                       ) : p.txHash ? (
-                        <span className="hidden font-mono text-[11px] text-muted/80 2xl:inline" title={p.txHash}>
+                        <span className="hidden font-mono text-[12px] text-muted 2xl:inline" title={p.txHash}>
                           {shortHex(p.txHash)}
                         </span>
                       ) : null}
@@ -223,60 +220,60 @@ export function ActivityFeed({ items, agents, vendors }: { items: ActivityItem[]
   if (!items.length) return <EmptyState title="No activity yet" />;
 
   return (
-    <ul className="divide-y divide-white/[0.05]">
+    <ul className="divide-y divide-ink/[0.07]">
       {items.map((item) => {
         if (item.kind === "payment") {
           const p = item.payment;
           const icon =
             p.status === "approved" ? (
-              <CircleCheck className="h-4 w-4 text-success" />
+              <CircleCheck className="h-4 w-4 text-ok-ink" aria-hidden />
             ) : p.status === "blocked" ? (
-              <Ban className="h-4 w-4 text-tangerine" />
+              <Ban className="h-4 w-4 text-signal-ink" aria-hidden />
             ) : p.status === "pending" ? (
-              <Hourglass className="h-4 w-4 text-electric-400" />
+              <Hourglass className="h-4 w-4 text-accent-ink" aria-hidden />
             ) : (
-              <CircleX className="h-4 w-4 text-muted" />
+              <CircleX className="h-4 w-4 text-muted" aria-hidden />
             );
           return (
             <li key={`p-${p.id}`} className="flex items-start gap-3 px-4 py-3">
               <span className="mt-0.5">{icon}</span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm">
-                  <span className="font-mono text-xs">{agentName.get(p.agentId) ?? "agent"}</span>
-                  <span className="text-muted"> → {vendorName.get(p.vendorId) ?? p.vendorId}</span>
+                <p className="truncate text-[14px] text-ink">
+                  <span className="font-mono text-[13px]">{agentName.get(p.agentId) ?? "agent"}</span>
+                  <span className="text-ink-2"> paid {vendorName.get(p.vendorId) ?? p.vendorId}</span>
                 </p>
-                <p className={cn("truncate text-xs", p.status === "blocked" ? "text-tangerine-300" : "text-muted")}>{p.reason}</p>
+                <p className={cn("truncate text-[13px]", p.status === "blocked" ? "text-signal-ink" : "text-muted")}>{p.reason}</p>
               </div>
               <div className="shrink-0 text-right">
-                <p className="font-mono text-sm tabular-nums">{usd(p.amount)}</p>
-                <p className="font-mono text-[11px] text-muted">{timeAgo(p.createdAt)}</p>
+                <p className="font-mono text-[14px] tabular-nums text-ink">{usd(p.amount)}</p>
+                <p className="text-[12px] text-muted">{timeAgo(p.createdAt)}</p>
               </div>
             </li>
           );
         }
         const e = item.entry;
         const icon = e.action.includes("Mandate") ? (
-          <ShieldCheck className="h-4 w-4 text-electric-400" />
+          <ShieldCheck className="h-4 w-4 text-accent-ink" aria-hidden />
         ) : e.action.includes("Kill") ? (
-          <Ban className="h-4 w-4 text-danger" />
+          <Ban className="h-4 w-4 text-bad-ink" aria-hidden />
         ) : e.action.includes("Treasury") ? (
-          <Wallet className="h-4 w-4 text-electric-400" />
+          <Wallet className="h-4 w-4 text-accent-ink" aria-hidden />
         ) : e.action.includes("API") || e.action.includes("Webhook") || e.action.includes("Team") ? (
-          <Settings className="h-4 w-4 text-muted" />
+          <Settings className="h-4 w-4 text-muted" aria-hidden />
         ) : (
-          <Activity className="h-4 w-4 text-muted" />
+          <Activity className="h-4 w-4 text-muted" aria-hidden />
         );
         return (
           <li key={`a-${e.id}`} className="flex items-start gap-3 px-4 py-3">
             <span className="mt-0.5">{icon}</span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm">{e.action}</p>
-              <p className="truncate text-xs text-muted">
+              <p className="text-[14px] text-ink">{e.action}</p>
+              <p className="truncate text-[13px] text-muted">
                 {e.detail}
-                {e.actor === "you" ? " · by you" : e.actor === "system" ? " · system" : ""}
+                {e.actor === "you" ? ", by you" : e.actor === "system" ? ", by the system" : ""}
               </p>
             </div>
-            <span className="shrink-0 font-mono text-[11px] text-muted">{timeAgo(e.at)}</span>
+            <span className="shrink-0 text-[12px] text-muted">{timeAgo(e.at)}</span>
           </li>
         );
       })}

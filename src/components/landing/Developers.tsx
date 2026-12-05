@@ -1,7 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
+import { useState, type ReactNode } from "react";
 import { Check, Copy, Terminal, Webhook, Workflow } from "lucide-react";
-import { Reveal } from "@/components/motion/primitives";
 import { copyText } from "@/lib/utils";
 
 const SNIPPET = `import { Stipend } from "@stipend/sdk";
@@ -32,7 +30,7 @@ function highlight(code: string): ReactNode[] {
   while ((m = TOKEN_RE.exec(code))) {
     if (m.index > last) out.push(code.slice(last, m.index));
     const [text, comment, str, kw, num] = m;
-    const cls = comment ? "text-muted italic" : str ? "text-tangerine-300" : kw ? "text-electric-300" : num ? "text-tangerine-400" : "";
+    const cls = comment ? "text-muted" : str ? "text-signal-ink" : kw ? "text-accent-ink" : num ? "text-ok-ink" : "";
     out.push(
       <span key={k++} className={cls}>
         {text}
@@ -51,107 +49,58 @@ const features = [
 ];
 
 export function Developers() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-20% 0px" });
-  const reduce = useReducedMotion();
-  const [chars, setChars] = useState(reduce ? SNIPPET.length : 0);
   const [copied, setCopied] = useState(false);
-  const done = chars >= SNIPPET.length;
-
-  useEffect(() => {
-    if (!inView || reduce) {
-      if (reduce) setChars(SNIPPET.length);
-      return;
-    }
-    const id = window.setInterval(() => {
-      setChars((c) => {
-        if (c >= SNIPPET.length) {
-          window.clearInterval(id);
-          return c;
-        }
-        return Math.min(SNIPPET.length, c + 7);
-      });
-    }, 22);
-    return () => window.clearInterval(id);
-  }, [inView, reduce]);
 
   return (
-    <section id="developers" className="relative scroll-mt-24 border-t border-white/[0.05] py-28">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-5 lg:grid-cols-[0.85fr_1.15fr]">
-        <Reveal>
-          <p className="eyebrow">Developers</p>
-          <h2 className="mt-3 text-4xl font-semibold sm:text-5xl">Mandates in code.</h2>
-          <p className="mt-4 text-lg text-muted">One call gives an agent a wallet and its rules.</p>
-          <ul className="mt-8 flex flex-wrap gap-2">
+    <section id="developers" aria-labelledby="dev-title" className="night py-24 sm:py-32">
+      <div className="page grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <div>
+          <h2 id="dev-title" className="text-section">
+            Mandates in code.
+          </h2>
+          <p className="mt-5 max-w-[26rem] text-lead text-ink-2">One call gives an agent a wallet and its rules.</p>
+          <ul className="mt-8 divide-y divide-ink/10 border-y border-ink/10">
             {features.map((f) => (
-              <li key={f.title} className="flex items-center gap-2 rounded-full border border-white/[0.08] bg-surface px-3.5 py-2 text-sm">
-                <f.icon className="h-4 w-4 text-electric-300" />
+              <li key={f.title} className="flex h-14 items-center gap-3 text-[17px] text-ink">
+                <f.icon className="h-[18px] w-[18px] text-ink-2" strokeWidth={1.5} aria-hidden />
                 {f.title}
               </li>
             ))}
           </ul>
-        </Reveal>
+        </div>
 
-        <div ref={ref} className="relative">
-          <div aria-hidden className="absolute -inset-4 rounded-[32px] bg-electric/15 blur-3xl" />
-          <div className="halo-edge relative overflow-hidden rounded-2xl bg-deep">
-            <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-2.5">
-              <div className="flex items-center gap-1.5" aria-hidden>
-                <span className="h-2.5 w-2.5 rounded-full bg-lift" />
-                <span className="h-2.5 w-2.5 rounded-full bg-lift" />
-                <span className="h-2.5 w-2.5 rounded-full bg-lift" />
-              </div>
-              <span className="font-mono text-xs text-muted">agent.ts</span>
+        <figure className="min-w-0">
+          <div className="overflow-hidden rounded-2xl border border-ink/10 bg-deep">
+            <div className="flex items-center justify-between border-b border-ink/10 py-1.5 pl-5 pr-2">
+              <span className="font-mono text-[13px] text-ink-2">agent.ts</span>
               <button
+                type="button"
                 onClick={async () => {
                   if (await copyText(SNIPPET)) {
                     setCopied(true);
                     window.setTimeout(() => setCopied(false), 1600);
                   }
                 }}
-                className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted hover:bg-white/[0.05] hover:text-fg"
+                className="inline-flex h-11 items-center gap-1.5 rounded-lg px-3 text-[13px] text-ink-2 transition-colors duration-150 hover:bg-ink/[0.06] hover:text-ink"
                 aria-label="Copy code"
               >
-                {copied ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? <Check className="h-3.5 w-3.5 text-ok-ink" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
                 {copied ? "Copied" : "Copy"}
               </button>
             </div>
-            <pre className="h-[360px] overflow-x-auto p-5 font-mono text-[13px] leading-relaxed text-fg" aria-label="SDK example">
-              <code>
-                {highlight(SNIPPET.slice(0, chars))}
-                {!done && <span className="ml-px inline-block h-4 w-2 translate-y-0.5 animate-pulse bg-electric-300" />}
-              </code>
+            <pre className="overflow-x-auto p-5 font-mono text-[13.5px] leading-[1.7] text-ink" aria-label="SDK example">
+              <code>{highlight(SNIPPET)}</code>
             </pre>
-            <div className="border-t border-white/[0.06] bg-black/30 px-5 py-4 font-mono text-xs">
+            <div className="border-t border-ink/10 bg-paper/60 px-5 py-4 font-mono text-[13px] leading-relaxed">
               <p className="text-muted">$ node agent.ts</p>
-              <AnimatePresence>
-                {done && (
-                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
-                    <p className="mt-1 text-electric-300">✓ mandate.check 8/8 passed</p>
-                    <motion.p
-                      initial={{ opacity: 0, x: -6 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.35 }}
-                      className="mt-1"
-                    >
-                      →{" "}
-                      <motion.span
-                        initial={{ backgroundColor: "rgba(255,138,31,0)" }}
-                        animate={{ backgroundColor: ["rgba(255,138,31,0.9)", "rgba(255,138,31,0)"] }}
-                        transition={{ delay: 0.45, duration: 1.2 }}
-                        className="rounded px-1 text-tangerine"
-                      >
-                        approved
-                      </motion.span>{" "}
-                      <span className="text-muted">· tx 0x9f3a…c21e · waited 0s</span>
-                    </motion.p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              <p className="text-ink">mandate.check 8/8 passed</p>
+              <p className="text-ink">
+                <span className="text-signal-ink">approved</span> <span className="text-muted">in 0s, tx 0x9f3a…c21e</span>
+              </p>
             </div>
           </div>
-          <p className="relative mt-3 text-xs text-muted">SDK preview. The API may change before general availability.</p>
-        </div>
+          <figcaption className="mt-3 text-[13px] text-muted">SDK preview. The API may change before general availability.</figcaption>
+        </figure>
       </div>
     </section>
   );

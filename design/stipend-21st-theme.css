@@ -1,0 +1,71 @@
+/* Stipend theme for 21st.dev (shadcn tokens). Publish with:
+   npx @21st-dev/cli publish-theme design/stipend-21st-theme.css --name "Stipend" --tags light,dark,fintech,minimal --api-key 21st_sk_... */
+:root {
+  --background: #f2f3f5;
+  --foreground: #141518;
+  --card: #fcfcfd;
+  --card-foreground: #141518;
+  --popover: #fcfcfd;
+  --popover-foreground: #141518;
+  --primary: #2b5bff;
+  --primary-foreground: #ffffff;
+  --secondary: #e8eaee;
+  --secondary-foreground: #141518;
+  --muted: #e8eaee;
+  --muted-foreground: #5e6370;
+  --accent: #ffe9d4;
+  --accent-foreground: #141518;
+  --destructive: #d64836;
+  --destructive-foreground: #ffffff;
+  --border: #d6d8de;
+  --input: #8a8c93;
+  --ring: #2b5bff;
+  --chart-1: #2b5bff;
+  --chart-2: #ff8a1f;
+  --chart-3: #141518;
+  --chart-4: #8fa8ff;
+  --chart-5: #5e6370;
+  --radius: 0.75rem;
+  --sidebar: #ecedf0;
+  --sidebar-foreground: #141518;
+  --sidebar-primary: #2b5bff;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e8eaee;
+  --sidebar-accent-foreground: #141518;
+  --sidebar-border: #d6d8de;
+  --sidebar-ring: #2b5bff;
+}
+.dark {
+  --background: #141518;
+  --foreground: #edeef1;
+  --card: #1c1d22;
+  --card-foreground: #edeef1;
+  --popover: #23242a;
+  --popover-foreground: #edeef1;
+  --primary: #2b5bff;
+  --primary-foreground: #ffffff;
+  --secondary: #26272d;
+  --secondary-foreground: #edeef1;
+  --muted: #26272d;
+  --muted-foreground: #8f94a0;
+  --accent: #4a2606;
+  --accent-foreground: #ffa552;
+  --destructive: #e5705f;
+  --destructive-foreground: #141518;
+  --border: #34363e;
+  --input: #5a5d66;
+  --ring: #6b8cff;
+  --chart-1: #2b5bff;
+  --chart-2: #ff8a1f;
+  --chart-3: #edeef1;
+  --chart-4: #8fa8ff;
+  --chart-5: #8f94a0;
+  --sidebar: #111215;
+  --sidebar-foreground: #edeef1;
+  --sidebar-primary: #2b5bff;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #26272d;
+  --sidebar-accent-foreground: #edeef1;
+  --sidebar-border: #34363e;
+  --sidebar-ring: #6b8cff;
+}

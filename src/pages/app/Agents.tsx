@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { OctagonX, Plus } from "lucide-react";
 import { BudgetBar, CopyButton, PageHeader } from "@/components/app/Shared";
-import { spotlightHandlers } from "@/components/motion/primitives";
 import { MandateFields, validateMandate, type MandateErrors } from "@/components/app/MandateFields";
 import { AgentBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -38,25 +37,25 @@ export default function Agents() {
     <div className="animate-fade-up">
       <PageHeader
         title="Agents"
-        description={`${state.agents.length} agents · ${state.agents.filter((a) => a.status === "active").length} active`}
+        description={`${state.agents.length} agents, ${state.agents.filter((a) => a.status === "active").length} active`}
         actions={
           <Button variant="halo" onClick={() => setCreating(true)}>
-            <Plus className="h-4 w-4" /> New agent
+            <Plus className="h-4 w-4" aria-hidden /> New agent
           </Button>
         }
       />
 
-      <div className="card spotlight overflow-x-auto" {...spotlightHandlers()}>
+      <div className="card overflow-x-auto">
         <table className="w-full min-w-[880px] text-sm">
           <thead>
-            <tr className="border-b border-white/[0.06] text-left text-[11px] uppercase tracking-[0.14em] text-muted">
-              <th className="px-4 py-3 font-medium">Agent</th>
-              <th className="px-4 py-3 font-medium">Wallet</th>
-              <th className="px-4 py-3 font-medium">Daily budget</th>
-              <th className="px-4 py-3 font-medium">30-day budget</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium">Active</th>
-              <th className="px-4 py-3 text-right font-medium">Kill switch</th>
+            <tr className="border-b border-ink/10 text-left text-[13px] text-muted">
+              <th className="px-4 py-3 font-normal">Agent</th>
+              <th className="px-4 py-3 font-normal">Wallet</th>
+              <th className="px-4 py-3 font-normal">Daily budget</th>
+              <th className="px-4 py-3 font-normal">30-day budget</th>
+              <th className="px-4 py-3 font-normal">Status</th>
+              <th className="px-4 py-3 font-normal">Active</th>
+              <th className="px-4 py-3 text-right font-normal">Kill switch</th>
             </tr>
           </thead>
           <tbody>
@@ -66,16 +65,16 @@ export default function Agents() {
                 <tr
                   key={a.id}
                   onClick={() => navigate(`/app/agents/${a.id}`)}
-                  className="group cursor-pointer border-b border-white/[0.05] transition-[background-color,box-shadow] duration-200 last:border-0 hover:bg-white/[0.025] hover:shadow-[inset_2px_0_0_#2B5BFF]"
+                  className="group cursor-pointer border-b border-ink/[0.07] transition-colors duration-150 last:border-0 hover:bg-ink/[0.03]"
                 >
                   <td className="px-4 py-3">
-                    <Link to={`/app/agents/${a.id}`} className="font-mono text-sm hover:text-electric-300" onClick={(e) => e.stopPropagation()}>
+                    <Link to={`/app/agents/${a.id}`} className="font-mono text-[14px] text-ink hover:text-accent-ink" onClick={(e) => e.stopPropagation()}>
                       {a.name}
                     </Link>
-                    <p className="text-xs text-muted">{a.framework}</p>
+                    <p className="text-[13px] text-muted">{a.framework}</p>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="flex items-center gap-1 font-mono text-xs text-muted">
+                    <div className="flex items-center gap-1 font-mono text-[13px] text-muted">
                       {shortHex(a.wallet)}
                       <CopyButton value={a.wallet} label="Copy wallet address" />
                     </div>
@@ -102,10 +101,10 @@ export default function Agents() {
                   </td>
                   <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>
                     {a.status === "killed" ? (
-                      <span className="text-xs text-muted">Wallet frozen</span>
+                      <span className="text-[13px] text-muted">Wallet frozen</span>
                     ) : (
                       <Button variant="danger" size="sm" onClick={() => setKillTarget(a)}>
-                        <OctagonX className="h-3.5 w-3.5" /> Kill
+                        <OctagonX className="h-3.5 w-3.5" aria-hidden /> Kill
                       </Button>
                     )}
                   </td>
@@ -136,7 +135,7 @@ export default function Agents() {
                 setKillTarget(null);
               }}
             >
-              <OctagonX className="h-4 w-4" /> Activate kill switch
+              <OctagonX className="h-4 w-4" aria-hidden /> Activate kill switch
             </Button>
           </>
         }
@@ -148,9 +147,9 @@ export default function Agents() {
             ["Passport", "Signed and logged"],
             ["Reversible", "Reinstate any time"],
           ].map(([k, v]) => (
-            <li key={k} className="rounded-xl border border-white/[0.07] bg-deep px-3 py-2.5">
-              <p className="text-xs text-muted">{k}</p>
-              <p className="mt-0.5 font-medium">{v}</p>
+            <li key={k} className="rounded-lg border border-ink/10 bg-paper-2 px-3 py-2.5">
+              <p className="text-[13px] text-muted">{k}</p>
+              <p className="mt-0.5 font-medium text-ink">{v}</p>
             </li>
           ))}
         </ul>
@@ -188,10 +187,11 @@ function NewAgentModal({ onClose }: { onClose: () => void }) {
       title="New agent"
       description="Issue a smart wallet and attach a mandate."
       size="lg"
+      purpose="form"
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button variant="halo" onClick={submit}>Create agent</Button>
+          <Button variant="solid" onClick={submit}>Create agent</Button>
         </>
       }
     >
@@ -207,7 +207,7 @@ function NewAgentModal({ onClose }: { onClose: () => void }) {
               onChange={(e) => setName(e.target.value)}
               autoFocus
             />
-            {errors.name && <p className="mt-1 text-xs text-tangerine-400">{errors.name}</p>}
+            {errors.name && <p className="mt-1 text-[13px] text-signal-ink">{errors.name}</p>}
           </div>
           <div>
             <label className="label" htmlFor="agent-framework">Framework</label>
@@ -218,8 +218,8 @@ function NewAgentModal({ onClose }: { onClose: () => void }) {
             </select>
           </div>
         </div>
-        <div className="border-t border-line pt-5">
-          <p className="mb-4 text-sm font-semibold">Mandate</p>
+        <div className="border-t border-ink/10 pt-5">
+          <p className="mb-4 text-[15px] font-medium text-ink">Mandate</p>
           <MandateFields value={mandate} onChange={setMandate} vendors={state.vendors} errors={errors} />
         </div>
       </div>

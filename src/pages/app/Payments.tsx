@@ -1,13 +1,13 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Play } from "lucide-react";
-import { motion } from "motion/react";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { PageHeader, PaymentsTable } from "@/components/app/Shared";
 import { useSimulator } from "@/components/app/Simulator";
 import { Button } from "@/components/ui/Button";
 import { useDemo } from "@/lib/demo/store";
 import type { PaymentStatus } from "@/lib/demo/types";
-import { cn, usd } from "@/lib/utils";
+import { usd } from "@/lib/utils";
 
 const STATUS_TABS: Array<{ value: "all" | PaymentStatus; label: string }> = [
   { value: "all", label: "All" },
@@ -68,61 +68,43 @@ export default function Payments() {
     <div className="animate-fade-up">
       <PageHeader
         title="Payments"
-        description={`${state.payments.length} payments · ${counts.pending ?? 0} pending`}
+        description={`${state.payments.length} payments, ${counts.pending ?? 0} waiting for approval`}
         actions={
           <Button variant="primary" onClick={() => openSimulator(agent !== "all" ? agent : undefined)}>
-            <Play className="h-4 w-4" /> Simulate payment
+            <Play className="h-4 w-4" aria-hidden /> Simulate payment
           </Button>
         }
       />
 
-      <div className="no-scrollbar mb-4 flex gap-1 overflow-x-auto rounded-2xl border border-white/[0.07] bg-surface/70 p-1">
-        {STATUS_TABS.map((t) => (
-          <button
-            key={t.value}
-            onClick={() => update("status", t.value, "all")}
-            className={cn(
-              "relative flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm transition-colors",
-              status === t.value ? "text-fg" : "text-muted hover:text-fg",
-            )}
-          >
-            {status === t.value && (
-              <motion.span layoutId="pay-tab" transition={{ type: "spring", stiffness: 380, damping: 32 }} className="absolute inset-0 rounded-xl border border-electric/45 bg-electric/[0.08] shadow-halo-sm" />
-            )}
-            <span className="relative">{t.label}</span>
-            <span
-              className={cn(
-                "relative rounded-full px-1.5 font-mono text-[10px]",
-                t.value === "pending" && (counts.pending ?? 0) > 0 ? "bg-tangerine text-bg" : "bg-line text-muted",
-              )}
-            >
-              {counts[t.value] ?? 0}
-            </span>
-          </button>
-        ))}
+      <div className="no-scrollbar mb-4 overflow-x-auto">
+        <SegmentedControl label="Filter by status" value={status} onChange={(v) => update("status", v, "all")} size="md">
+          {STATUS_TABS.map((t) => (
+            <SegmentedControlItem key={t.value} value={t.value} label={`${t.label} ${counts[t.value] ?? 0}`} />
+          ))}
+        </SegmentedControl>
       </div>
 
       <div className="card">
-        <div className="flex flex-wrap items-center gap-3 border-b border-white/[0.06] p-4">
-          <select className="field w-auto" value={agent} onChange={(e) => update("agent", e.target.value, "all")} aria-label="Filter by agent">
+        <div className="flex flex-wrap items-center gap-3 border-b border-ink/10 p-4">
+          <select className="field w-auto min-w-[150px]" value={agent} onChange={(e) => update("agent", e.target.value, "all")} aria-label="Filter by agent">
             <option value="all">All agents</option>
             {state.agents.map((a) => (
               <option key={a.id} value={a.id}>{a.name}</option>
             ))}
           </select>
-          <select className="field w-auto" value={vendor} onChange={(e) => update("vendor", e.target.value, "all")} aria-label="Filter by vendor">
+          <select className="field w-auto min-w-[150px]" value={vendor} onChange={(e) => update("vendor", e.target.value, "all")} aria-label="Filter by vendor">
             <option value="all">All vendors</option>
             {state.vendors.map((v) => (
               <option key={v.id} value={v.id}>{v.name}</option>
             ))}
           </select>
-          <select className="field w-auto" value={range} onChange={(e) => update("range", e.target.value, "30")} aria-label="Date range">
+          <select className="field w-auto min-w-[150px]" value={range} onChange={(e) => update("range", e.target.value, "30")} aria-label="Date range">
             {RANGES.map((r) => (
               <option key={r.value} value={r.value}>{r.label}</option>
             ))}
           </select>
-          <p className="ml-auto text-xs text-muted">
-            {filtered.length} payments · <span className="font-mono text-fg">{usd(approvedTotal)}</span> approved
+          <p className="ml-auto text-[13px] text-muted">
+            {filtered.length} payments, <span className="font-mono text-ink">{usd(approvedTotal)}</span> approved
           </p>
         </div>
         <PaymentsTable payments={filtered} agents={state.agents} vendors={state.vendors} onResolve={resolvePending} />

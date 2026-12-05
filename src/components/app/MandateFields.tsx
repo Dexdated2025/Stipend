@@ -44,7 +44,7 @@ export function MandateFields({ value, onChange, vendors, errors = {} }: Props) 
               <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-sm text-muted">$</span>
               <input
                 id={`m-${f.key}`}
-                className={cn("field pl-7 font-mono", errors[f.key] && "border-tangerine/70")}
+                className={cn("field pl-7 font-mono", errors[f.key] && "border-signal/70")}
                 inputMode="decimal"
                 value={Number.isFinite(value[f.key]) ? String(value[f.key]) : ""}
                 onChange={(e) => {
@@ -53,7 +53,7 @@ export function MandateFields({ value, onChange, vendors, errors = {} }: Props) 
                 }}
               />
             </div>
-            <p className={cn("mt-1 text-xs", errors[f.key] ? "text-tangerine-400" : "text-muted")}>{errors[f.key] ?? f.hint}</p>
+            <p className={cn("mt-1 text-[13px]", errors[f.key] ? "text-signal-ink" : "text-muted")}>{errors[f.key] ?? f.hint}</p>
           </div>
         ))}
       </div>
@@ -61,10 +61,10 @@ export function MandateFields({ value, onChange, vendors, errors = {} }: Props) 
       <div>
         <p className="label">Allowed hours</p>
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex min-h-[44px] items-center gap-2 text-sm text-ink">
             <input
               type="checkbox"
-              className="h-4 w-4 accent-[#2B5BFF]"
+              className="h-4 w-4 accent-accent"
               checked={anyTime}
               onChange={(e) => onChange({ ...value, hoursStart: e.target.checked ? 0 : 9, hoursEnd: e.target.checked ? 24 : 18 })}
             />
@@ -83,7 +83,7 @@ export function MandateFields({ value, onChange, vendors, errors = {} }: Props) 
                   <option key={h} value={h}>{h === 24 ? "24:00" : `${String(h).padStart(2, "0")}:00`}</option>
                 ))}
               </select>
-              <span className="text-xs text-muted">local time</span>
+              <span className="text-[13px] text-muted">local time</span>
             </div>
           )}
         </div>
@@ -99,12 +99,12 @@ export function MandateFields({ value, onChange, vendors, errors = {} }: Props) 
                 key={v.id}
                 className={cn(
                   "flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 transition-colors",
-                  checked ? "border-electric/60 bg-electric/10" : "border-line hover:border-muted/50",
+                  checked ? "border-accent/60 bg-accent/10" : "border-ink/15 hover:border-muted/50",
                 )}
               >
                 <input
                   type="checkbox"
-                  className="h-4 w-4 accent-[#2B5BFF]"
+                  className="h-4 w-4 accent-accent"
                   checked={checked}
                   onChange={(e) =>
                     set(
@@ -114,14 +114,14 @@ export function MandateFields({ value, onChange, vendors, errors = {} }: Props) 
                   }
                 />
                 <span className="min-w-0">
-                  <span className="block text-sm">{v.name}</span>
-                  <span className="block text-xs text-muted">{v.category}</span>
+                  <span className="block text-sm text-ink">{v.name}</span>
+                  <span className="block text-[13px] text-muted">{v.category}</span>
                 </span>
               </label>
             );
           })}
         </div>
-        {errors.allowedVendors && <p className="mt-1.5 text-xs text-tangerine-400">{errors.allowedVendors}</p>}
+        {errors.allowedVendors && <p className="mt-1.5 text-[13px] text-signal-ink">{errors.allowedVendors}</p>}
       </div>
     </div>
   );

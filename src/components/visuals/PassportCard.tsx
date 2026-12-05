@@ -1,5 +1,4 @@
-import { Fingerprint } from "lucide-react";
-import { Tilt } from "@/components/motion/primitives";
+import { LogoMark } from "@/components/ui/Logo";
 import { cn, shortHex } from "@/lib/utils";
 
 export interface PassportData {
@@ -16,71 +15,54 @@ export interface PassportData {
 }
 
 const statusTone = {
-  active: "bg-success/15 text-success",
-  paused: "bg-white/10 text-muted",
-  killed: "bg-danger/15 text-danger",
+  active: "text-ok-ink",
+  paused: "text-muted",
+  killed: "text-bad-ink",
 };
+const statusLabel = { active: "Active", paused: "Paused", killed: "Killed" };
 
-/** A holographic agent Passport. Tilts in 3D and catches blue light under the cursor. */
+/** An agent's Passport: who the agent is, who it answers to, and the proof. A document, not a hologram. */
 export function PassportCard({ data, className }: { data: PassportData; className?: string }) {
   return (
-    <Tilt className={className}>
-      <div className="halo-edge spotlight relative overflow-hidden rounded-3xl bg-gradient-to-br from-lift via-surface to-deep p-6 shadow-halo">
-        {/* sheen */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-electric/25 blur-3xl"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.08]"
-          style={{
-            backgroundImage:
-              "repeating-linear-gradient(115deg, transparent 0 14px, rgba(157,179,255,0.9) 14px 15px)",
-          }}
-        />
-        <div className="relative flex items-start justify-between" style={{ transform: "translateZ(30px)" }}>
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-electric/40 bg-electric/10">
-              <Fingerprint className="h-5 w-5 text-electric-300" />
-            </span>
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">Agent Passport</p>
-              <p className="font-mono text-base text-fg">{data.name}</p>
-            </div>
-          </div>
-          <span className={cn("rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider", statusTone[data.status])}>
-            {data.status}
-          </span>
-        </div>
-
-        <dl className="relative mt-8 grid grid-cols-2 gap-x-6 gap-y-4" style={{ transform: "translateZ(20px)" }}>
-          {[
-            ["Agent ID", data.id],
-            ["Owner", data.owner],
-            ["Wallet", shortHex(data.wallet, 8, 6)],
-            ["Network", data.network],
-          ].map(([k, v]) => (
-            <div key={k} className="min-w-0">
-              <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">{k}</dt>
-              <dd className="mt-1 truncate font-mono text-sm text-fg">{v}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <div className="relative mt-6 flex items-end justify-between gap-4 border-t border-white/[0.06] pt-4" style={{ transform: "translateZ(12px)" }}>
+    <div className={cn("relative overflow-hidden rounded-2xl border border-ink/10 bg-paper-2 shadow-lift", className)}>
+      <div className="flex items-center justify-between gap-4 border-b border-ink/10 px-5 py-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <LogoMark className="h-8 w-8" />
           <div className="min-w-0">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Attestation</p>
-            <p className="mt-1 truncate font-mono text-xs text-electric-300">{shortHex(data.attestation, 14, 10)}</p>
+            <p className="text-[13px] text-muted">Agent passport</p>
+            <p className="truncate font-mono text-[15px] font-medium text-ink">{data.name}</p>
           </div>
-          <div className="shrink-0 text-right">
-            {data.signer && (
-              <p className="font-mono text-[10px] text-electric-300">Signed by {shortHex(data.signer, 6, 4)}</p>
-            )}
-            <p className="font-mono text-[10px] text-muted">{data.issued}</p>
+        </div>
+        <span className={cn("inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium", statusTone[data.status])}>
+          <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />
+          {statusLabel[data.status]}
+        </span>
+      </div>
+
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 px-5 py-5">
+        {[
+          ["Agent ID", data.id],
+          ["Owner", data.owner],
+          ["Wallet", shortHex(data.wallet, 8, 6)],
+          ["Network", data.network],
+        ].map(([k, v]) => (
+          <div key={k} className="min-w-0">
+            <dt className="text-[13px] text-muted">{k}</dt>
+            <dd className="mt-0.5 truncate font-mono text-[14px] text-ink">{v}</dd>
           </div>
+        ))}
+      </dl>
+
+      <div className="flex items-end justify-between gap-4 border-t border-dashed border-ink/15 px-5 py-4">
+        <div className="min-w-0">
+          <p className="text-[13px] text-muted">Attestation</p>
+          <p className="mt-0.5 truncate font-mono text-[13px] text-accent-ink">{shortHex(data.attestation, 14, 10)}</p>
+        </div>
+        <div className="shrink-0 text-right text-[13px]">
+          {data.signer && <p className="text-accent-ink">Signed by {shortHex(data.signer, 6, 4)}</p>}
+          <p className="text-muted">{data.issued}</p>
         </div>
       </div>
-    </Tilt>
+    </div>
   );
 }

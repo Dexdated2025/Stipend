@@ -1,85 +1,91 @@
 /** @type {import('tailwindcss').Config} */
-// Stipend brand tokens. Three colours, three jobs:
-//   charcoal  = the SOFT one, the canvas (bg, surface, raised, line)
-//   tangerine = the BOLD one, used sparingly for action and attention
-//   electric  = the HALO, light not paint: glows, gradients, focus rings, chart fills
+// Stipend design tokens. Every colour is a CSS variable set in src/styles/index.css,
+// so one class reads right on paper (the site) and at night (the dashboard, the dark bands).
+//   ink      charcoal, the text and the lines
+//   paper    the ground: paper, paper-2 (cards), paper-3 (raised, inputs)
+//   accent   royal electric blue: the system, approved, links, focus, charts
+//   signal   tangerine: the one thing to act on, and anything blocked
+const c = (name) => `rgb(var(--c-${name}) / <alpha-value>)`;
+
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        // Charcoal layers, soft and matte
-        bg: "#141518",
-        deep: "#111215",
-        surface: "#16171B",
-        raised: "#1C1D22",
-        lift: "#23242A",
-        line: "#2A2C33",
-        fg: "#ECEDF1",
-        muted: "#8B8F99",
-        // Royal electric blue: the halo
+        paper: { DEFAULT: c("paper"), 2: c("paper-2"), 3: c("paper-3") },
+        ink: { DEFAULT: c("ink"), 2: c("ink-2") },
+        muted: c("muted"),
+        accent: { DEFAULT: c("accent"), ink: c("accent-ink") },
+        signal: { DEFAULT: c("signal"), ink: c("signal-ink") },
+        ok: { DEFAULT: c("ok"), ink: c("ok-ink") },
+        bad: { DEFAULT: c("bad"), ink: c("bad-ink") },
+        night: { DEFAULT: c("night"), 2: c("night-2"), 3: c("night-3") },
+
+        // Dashboard names. They read the same variables, so they follow the scope they sit in.
+        bg: c("paper"),
+        deep: c("deep"),
+        surface: c("paper-2"),
+        raised: c("paper-3"),
+        lift: c("lift"),
+        line: c("line"),
+        fg: c("ink"),
         electric: {
-          DEFAULT: "#2B5BFF",
-          300: "#9DB3FF",
-          400: "#6B8CFF",
-          600: "#1F47D9",
-          900: "#0E1C4D",
+          DEFAULT: c("accent"),
+          300: c("accent-ink"),
+          400: c("accent-ink"),
+          600: c("accent"),
+          900: c("accent-deep"),
         },
-        // Tangerine: the bold accent
         tangerine: {
-          DEFAULT: "#FF8A1F",
-          300: "#FFB977",
-          400: "#FFA552",
-          600: "#E5730A",
-          900: "#4A2606",
+          DEFAULT: c("signal"),
+          300: c("signal-ink"),
+          400: c("signal-ink"),
+          600: c("signal"),
+          900: c("signal-deep"),
         },
-        // Status colours, desaturated so they never compete with the palette
-        success: "#5FB894",
-        danger: "#E2705F",
+        success: c("ok-ink"),
+        danger: c("bad-ink"),
       },
       fontFamily: {
-        display: ['"Space Grotesk"', "Inter", "system-ui", "sans-serif"],
-        sans: ["Inter", "system-ui", "sans-serif"],
-        mono: ['"JetBrains Mono"', "ui-monospace", "monospace"],
+        display: ["var(--font-display)"],
+        sans: ["var(--font-sans)"],
+        mono: ["var(--font-mono)"],
+      },
+      fontSize: {
+        display: ["clamp(2.75rem, 4.2vw + 1rem, 5rem)", { lineHeight: "1.02", letterSpacing: "-0.03em" }],
+        section: ["clamp(2rem, 2.4vw + 1rem, 3.25rem)", { lineHeight: "1.06", letterSpacing: "-0.025em" }],
+        title: ["clamp(1.25rem, 0.6vw + 1rem, 1.5rem)", { lineHeight: "1.2", letterSpacing: "-0.01em" }],
+        lead: ["clamp(1.125rem, 0.35vw + 1rem, 1.3125rem)", { lineHeight: "1.5" }],
+      },
+      borderRadius: {
+        sm: "6px",
+        DEFAULT: "8px",
+        md: "10px",
+        lg: "12px",
+        xl: "16px",
+        "2xl": "20px",
+        "3xl": "28px",
       },
       boxShadow: {
-        halo: "0 0 0 1px rgba(43,91,255,0.35), 0 10px 50px -12px rgba(43,91,255,0.55)",
-        "halo-sm": "0 0 0 1px rgba(43,91,255,0.28), 0 6px 24px -10px rgba(43,91,255,0.5)",
-        tangerine: "0 10px 40px -10px rgba(255,138,31,0.55)",
+        // Elevation by offset and blur, never a coloured glow.
+        lift: "0 1px 2px rgb(var(--c-shade) / 0.06), 0 12px 32px -16px rgb(var(--c-shade) / 0.22)",
+        float: "0 2px 4px rgb(var(--c-shade) / 0.08), 0 24px 48px -24px rgb(var(--c-shade) / 0.35)",
+        inset: "inset 0 1px 0 rgb(255 255 255 / 0.08)",
+      },
+      transitionTimingFunction: {
+        out: "cubic-bezier(0.22, 1, 0.36, 1)",
+      },
+      maxWidth: {
+        page: "1200px",
       },
       keyframes: {
         "fade-up": {
-          from: { opacity: "0", transform: "translateY(8px)" },
+          from: { opacity: "0", transform: "translateY(6px)" },
           to: { opacity: "1", transform: "translateY(0)" },
-        },
-        "pulse-ring": {
-          "0%": { boxShadow: "0 0 0 0 rgba(255,138,31,0.45)" },
-          "100%": { boxShadow: "0 0 0 16px rgba(255,138,31,0)" },
-        },
-        "pulse-blue": {
-          "0%": { boxShadow: "0 0 0 0 rgba(43,91,255,0.55)" },
-          "100%": { boxShadow: "0 0 0 14px rgba(43,91,255,0)" },
-        },
-        drift: {
-          "0%, 100%": { transform: "translate3d(0,0,0) scale(1)" },
-          "50%": { transform: "translate3d(3%, -4%, 0) scale(1.06)" },
-        },
-        shimmer: {
-          "0%": { backgroundPosition: "-200% 0" },
-          "100%": { backgroundPosition: "200% 0" },
-        },
-        marquee: {
-          from: { transform: "translateX(0)" },
-          to: { transform: "translateX(-50%)" },
         },
       },
       animation: {
-        "fade-up": "fade-up 0.4s ease-out both",
-        "pulse-ring": "pulse-ring 1.8s ease-out infinite",
-        "pulse-blue": "pulse-blue 1.4s ease-out infinite",
-        drift: "drift 18s ease-in-out infinite",
-        shimmer: "shimmer 1.6s linear infinite",
-        marquee: "marquee 40s linear infinite",
+        "fade-up": "fade-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both",
       },
     },
   },
