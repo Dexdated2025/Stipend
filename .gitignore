@@ -8,3 +8,6 @@ dist
 .vercel
 .netlify
 coverage
+
+# Hallmark design-review records and screenshots (local only)
+.hallmark/

@@ -6,6 +6,7 @@ import { MandateFields, validateMandate, type MandateErrors } from "@/components
 import { AgentBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
+import { useConfirm } from "@/components/ui/useConfirm";
 import { useDemo } from "@/lib/demo/store";
 import { SignMandateButton, SignatureBadge } from "@/components/web3/SignMandateButton";
 import { describeHours } from "@/lib/demo/mandate";
@@ -30,6 +31,7 @@ export default function Mandates() {
 
   const [draft, setDraft] = useState<Mandate | null>(agent?.mandate ?? null);
   const [errors, setErrors] = useState<MandateErrors>({});
+  const [confirm, confirmDialog] = useConfirm();
 
   useEffect(() => {
     setDraft(agent?.mandate ?? null);
@@ -40,8 +42,9 @@ export default function Mandates() {
 
   if (!agent || !draft) return null;
 
-  const select = (id: string) => {
-    if (dirty && !window.confirm("Discard unsaved changes?")) return;
+  const select = async (id: string) => {
+    if (id === agent.id) return;
+    if (dirty && !(await confirm({ title: "Discard unsaved changes?", description: `Your edits to ${agent.name}'s mandate are not saved.`, confirmLabel: "Discard changes", tone: "danger" }))) return;
     setParams({ agent: id });
   };
 
@@ -55,25 +58,25 @@ export default function Mandates() {
 
   return (
     <div className="animate-fade-up">
-      <PageHeader title="Mandates" description={`${state.agents.length} agents · 8 rules each`} />
+      <PageHeader title="Mandates" description={`${state.agents.length} agents, eight checks on every payment`} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[280px_1fr]">
         <aside className="card h-max overflow-hidden">
-          <p className="border-b border-line px-4 py-3 text-xs font-medium uppercase tracking-wide text-muted">Agents</p>
+          <p className="border-b border-ink/10 px-4 py-3 text-[13px] text-muted">Agents</p>
           <ul>
             {state.agents.map((a) => (
               <li key={a.id}>
                 <button
                   onClick={() => select(a.id)}
                   className={cn(
-                    "flex w-full items-center justify-between gap-2 border-l-2 px-4 py-3 text-left transition-colors",
-                    a.id === agent.id ? "border-electric bg-electric/10" : "border-transparent hover:bg-raised/50",
+                    "flex w-full items-center justify-between gap-2 border-l-2 px-4 py-3 text-left transition-colors duration-150",
+                    a.id === agent.id ? "border-accent bg-ink/[0.06]" : "border-transparent hover:bg-ink/[0.03]",
                   )}
                 >
                   <span className="min-w-0">
-                    <span className="block truncate font-mono text-sm">{a.name}</span>
-                    <span className="block text-xs text-muted">
-                      {usd(a.mandate.dailyLimit)}/day · {describeHours(a.mandate)}
+                    <span className="block truncate font-mono text-[14px] text-ink">{a.name}</span>
+                    <span className="block text-[13px] text-muted">
+                      {usd(a.mandate.dailyLimit)} a day, {describeHours(a.mandate).toLowerCase()}
                     </span>
                   </span>
                   <AgentBadge status={a.status} />
@@ -84,24 +87,24 @@ export default function Mandates() {
         </aside>
 
         <section className="card">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 px-5 py-4">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-mono text-base font-semibold">{agent.name}</h2>
+                <h2 className="font-mono text-[17px] font-medium text-ink [font-stretch:100%]">{agent.name}</h2>
                 <SignatureBadge agent={agent} />
               </div>
-              <Link to={`/app/agents/${agent.id}`} className="inline-flex items-center gap-1 text-xs text-electric-300 hover:text-electric-400">
-                View Passport <ArrowUpRight className="h-3 w-3" />
+              <Link to={`/app/agents/${agent.id}`} className="mt-1 inline-flex h-7 items-center gap-1 text-[13px] text-accent-ink hover:underline">
+                View Passport <ArrowUpRight className="h-3 w-3" aria-hidden />
               </Link>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {dirty && <span className="w-full text-xs text-tangerine-400 sm:w-auto">Unsaved changes</span>}
+              {dirty && <span className="w-full text-[13px] text-signal-ink sm:w-auto">Unsaved changes</span>}
               <Button variant="ghost" disabled={!dirty} onClick={() => { setDraft(agent.mandate); setErrors({}); }}>
                 Discard
               </Button>
               <SignMandateButton agent={agent} disabled={dirty} />
               <Button variant="primary" disabled={!dirty} onClick={save}>
-                <Save className="h-4 w-4" /> Save mandate
+                <Save className="h-4 w-4" aria-hidden /> Save mandate
               </Button>
             </div>
           </div>
@@ -110,6 +113,7 @@ export default function Mandates() {
           </div>
         </section>
       </div>
+      {confirmDialog}
     </div>
   );
 }

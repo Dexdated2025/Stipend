@@ -1,107 +1,208 @@
-@tailwind base;
+/* Hallmark · shape: Workbench · genre: modern-minimal · theme: brand · redesign: full · draw: 7a0a41
+ * paper: oklch(96.4% 0.003 265) · accent: oklch(55.8% 0.236 266) · display: Archivo (wdth 112) · body: Archivo · hero: Settled · nav: floating pill · footer: colophon block · signature: the Stipend mark built live (Hairline), and the eight-check strip
+ * axes: light/grotesk-sans/chromatic-blue · posture: Settled · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: P, the page argues "rules before money moves" with the live mark and the real testnet table instead of claims */
+/* Hallmark · dropped the Tilt, Magnetic and spotlight pointer handlers, the product tab switcher, the hero gate animation and window.confirm on reset · cursor-following motion is decoration; the three modules now show at once; reset asks in the dashboard's own dialog */
+/* Hallmark · dropped -56, -60 · keyframe offsets of the old hero animation that the record read as links, never real links */
+/* Hallmark · reworded "Test event sent" to "Simulated test event" and "Invite sent" to "added to the team" · 70 names a success with no request behind it */
+/* Hallmark · swapped pricing for "what runs today" · the product has no pricing; the honest real-versus-simulated table is the proof a VC asks for */
+
+/* Cascade order. The dashboard's design system (Astryx) loads its layers into these slots. */
+@layer reset, tw-preflight, astryx-base, astryx-theme;
+
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+@layer tw-preflight {
+  @tailwind base;
+}
 @tailwind components;
 @tailwind utilities;
 
+/* Colour tokens, as RGB channels so Tailwind's /opacity modifiers work. */
+:root {
+  --c-paper: 242 243 245;
+  --c-paper-2: 252 252 253;
+  --c-paper-3: 232 234 238;
+  --c-deep: 236 237 240;
+  --c-lift: 222 224 229;
+  --c-line: 214 216 222;
+  --c-ink: 20 21 24;
+  --c-ink-2: 69 73 82;
+  --c-muted: 94 99 112;
+  --c-accent: 43 91 255;
+  --c-accent-ink: 31 71 217;
+  --c-accent-deep: 222 229 255;
+  --c-signal: 255 138 31;
+  --c-signal-ink: 154 67 0;
+  --c-signal-deep: 255 233 212;
+  --c-ok: 34 154 104;
+  --c-ok-ink: 25 112 75;
+  --c-bad: 214 72 54;
+  --c-bad-ink: 176 49 33;
+  --c-night: 20 21 24;
+  --c-night-2: 28 29 34;
+  --c-night-3: 38 39 45;
+  --c-shade: 20 21 24;
+  --c-focus: 43 91 255;
+
+  /* Hairline figures draw in the page's ink; tangerine is their one bright stroke. */
+  --hairline-plate: rgb(var(--c-paper));
+  --hairline-hi: rgb(var(--c-signal));
+  --hairline-edge: rgb(var(--c-ink) / 0.72);
+  --hairline-mid: rgb(var(--c-ink) / 0.4);
+  --hairline-lo: rgb(var(--c-ink) / 0.16);
+  --hairline-stroke: 1.25;
+
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 140ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+}
+
+/* The charcoal scope: the dashboard and the dark bands on the site. */
+.night {
+  --c-paper: 20 21 24;
+  --c-paper-2: 28 29 34;
+  --c-paper-3: 38 39 45;
+  --c-deep: 17 18 21;
+  --c-lift: 46 47 54;
+  --c-line: 52 54 62;
+  --c-ink: 237 238 241;
+  --c-ink-2: 180 184 194;
+  --c-muted: 143 148 160;
+  --c-accent: 43 91 255;
+  --c-accent-ink: 143 168 255;
+  --c-accent-deep: 22 36 92;
+  --c-signal: 255 138 31;
+  --c-signal-ink: 255 165 82;
+  --c-signal-deep: 74 38 6;
+  --c-ok: 76 195 138;
+  --c-ok-ink: 95 200 150;
+  --c-bad: 229 112 95;
+  --c-bad-ink: 236 128 112;
+  --c-shade: 0 0 0;
+  --c-focus: 107 140 255;
+  color-scheme: dark;
+  --hairline-plate: rgb(var(--c-paper));
+}
+
 @layer base {
   html {
-    color-scheme: dark;
+    color-scheme: light;
+    overflow-x: clip;
+    scroll-padding-top: 96px;
+    -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-bg font-sans text-fg antialiased;
-    background-image:
-      radial-gradient(1200px 600px at 85% -10%, rgba(43, 91, 255, 0.10), transparent 60%),
-      radial-gradient(900px 500px at -10% 30%, rgba(43, 91, 255, 0.05), transparent 60%);
-    background-attachment: fixed;
-  }
-  /* Subtle film grain over everything: matte velvet, never flat black. */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 100;
-    opacity: 0.045;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    overflow-x: clip;
+    background-color: rgb(var(--c-paper));
+    color: rgb(var(--c-ink));
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "ss01" 0;
   }
   h1,
   h2,
   h3,
   h4 {
-    @apply font-display tracking-tight;
+    font-family: var(--font-display);
+    font-weight: 560;
+    font-stretch: 112%;
+    font-synthesis: none;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+  p {
+    text-wrap: pretty;
   }
   ::selection {
-    @apply bg-electric/40 text-white;
+    background-color: rgb(var(--c-accent) / 0.22);
+    color: rgb(var(--c-ink));
   }
   :focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px #141518, 0 0 0 4px rgba(43, 91, 255, 0.9), 0 0 24px 2px rgba(43, 91, 255, 0.45);
+    outline: 2px solid rgb(var(--c-focus));
+    outline-offset: 2px;
+  }
+  button:active:not(:disabled),
+  a:active {
+    transform: translateY(0.5px);
   }
 }
 
 @layer components {
-  /* Glass card on charcoal */
+  /* The charcoal scope paints its own ground; utilities on the same element still win. */
+  .night {
+    background-color: rgb(var(--c-paper));
+    color: rgb(var(--c-ink));
+  }
+
+  /* A section's frame: capped and centred. At 1920 the gutters grow; the measure does not. */
+  .page {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+  @media (min-width: 640px) {
+    .page {
+      padding-inline: 32px;
+    }
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  /* A panel's heading in the dashboard: the display face at text width. */
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 560;
+    font-stretch: 100%;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    color: rgb(var(--c-ink));
+  }
+
+  /* A plain card: a surface step and a hairline. */
   .card {
-    @apply rounded-2xl border border-white/[0.06] bg-surface/80 backdrop-blur-sm;
+    @apply rounded-2xl border border-ink/10 bg-paper-2;
   }
   .label {
-    @apply mb-1.5 block text-sm font-medium text-fg;
+    @apply mb-1.5 block text-sm font-medium text-ink;
   }
   .field {
-    @apply w-full rounded-xl border border-white/[0.07] bg-deep px-3 py-2 text-sm text-fg placeholder:text-muted/70
-      transition-[border-color,box-shadow] duration-200 focus:border-electric/70 focus:outline-none;
+    @apply w-full rounded-lg border border-ink/45 bg-paper-2 px-3 text-[15px] text-ink placeholder:text-muted;
+    min-height: 44px;
+    transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+  }
+  textarea.field {
+    @apply py-2.5;
+  }
+  .field:hover {
+    @apply border-ink/70;
   }
   .field:focus {
-    box-shadow: 0 0 0 3px rgba(43, 91, 255, 0.18), 0 0 24px -6px rgba(43, 91, 255, 0.6);
+    @apply border-accent outline-none;
+    box-shadow: 0 0 0 3px rgb(var(--c-accent) / 0.2);
   }
-  .eyebrow {
-    @apply font-mono text-[11px] uppercase tracking-[0.22em] text-electric-300;
-  }
-  .grid-bg {
-    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-    background-size: 56px 56px;
-  }
-  /* Gradient halo border: blue light running around the edge */
-  .halo-edge {
-    position: relative;
-  }
-  .halo-edge::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(135deg, rgba(43, 91, 255, 0.75), rgba(43, 91, 255, 0.05) 40%, rgba(43, 91, 255, 0.05) 60%, rgba(43, 91, 255, 0.55));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-  /* Cursor spotlight. JS sets --x and --y on pointer move. */
-  .spotlight {
-    position: relative;
-    isolation: isolate;
-  }
-  .spotlight::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    background: radial-gradient(420px circle at var(--x, 50%) var(--y, 50%), rgba(43, 91, 255, 0.13), transparent 45%);
-    z-index: -1;
-  }
-  .spotlight:hover::after {
-    opacity: 1;
+  .field[aria-invalid="true"] {
+    @apply border-signal-ink;
   }
   .skeleton {
-    @apply rounded-lg;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0%, rgba(43, 91, 255, 0.12) 50%, rgba(255, 255, 255, 0.03) 100%);
-    background-size: 200% 100%;
-    animation: shimmer 1.6s linear infinite;
+    @apply rounded-lg bg-ink/[0.06];
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -112,9 +213,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *:not(.keep-motion),
+  *:not(.keep-motion)::before,
+  *:not(.keep-motion)::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

@@ -2,39 +2,40 @@ import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { Link, type LinkProps } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
-// primary = tangerine, the bold action. One per view where possible.
-// halo    = blue light, never a flat blue fill. Secondary actions.
-// ghost   = quiet text button.
+// primary = tangerine, the one action to take. One per view.
+// solid   = ink fill, a strong second action.
+// halo    = outlined, the quiet second action (the name is kept for older call sites).
+// ghost   = text only.
 // danger  = destructive.
-type Variant = "primary" | "halo" | "ghost" | "danger";
-type Size = "sm" | "md" | "lg";
+export type ButtonVariant = "primary" | "solid" | "halo" | "ghost" | "danger";
+export type ButtonSize = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-medium " +
-  "transition-[transform,box-shadow,background-color,border-color,color] duration-200 active:scale-[0.98] " +
-  "disabled:pointer-events-none disabled:opacity-45";
+  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap font-medium " +
+  "transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-out " +
+  "active:translate-y-px disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45";
 
-const variants: Record<Variant, string> = {
-  primary: "bg-tangerine text-bg hover:bg-tangerine-400 shadow-tangerine hover:-translate-y-px",
-  halo:
-    "border border-electric/45 bg-electric/[0.06] text-fg shadow-halo-sm hover:border-electric/80 hover:bg-electric/[0.1] hover:shadow-halo",
-  ghost: "text-muted hover:bg-white/[0.04] hover:text-fg",
-  danger: "border border-danger/45 text-danger hover:bg-danger/10",
+const variants: Record<ButtonVariant, string> = {
+  primary: "bg-signal text-night shadow-inset hover:bg-signal/90 active:bg-signal/80",
+  solid: "bg-ink text-paper hover:bg-ink/85 active:bg-ink/75",
+  halo: "border border-ink/25 bg-transparent text-ink hover:border-ink/50 hover:bg-ink/[0.04] active:bg-ink/[0.07]",
+  ghost: "text-ink-2 hover:bg-ink/[0.05] hover:text-ink active:bg-ink/[0.08]",
+  danger: "border border-bad-ink/45 text-bad-ink hover:bg-bad/10 active:bg-bad/15",
 };
 
-const sizes: Record<Size, string> = {
-  sm: "h-8 px-3 text-xs",
-  md: "h-10 px-4 text-sm",
-  lg: "h-12 px-6 text-[15px]",
+const sizes: Record<ButtonSize, string> = {
+  sm: "h-8 rounded-md px-3 text-[13px]",
+  md: "h-10 rounded-lg px-4 text-sm",
+  lg: "h-12 rounded-xl px-5 text-[15px]",
 };
 
-export function buttonClass(variant: Variant = "halo", size: Size = "md", className?: string) {
+export function buttonClass(variant: ButtonVariant = "halo", size: ButtonSize = "md", className?: string) {
   return cn(base, variants[variant], sizes[size], className);
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: Variant;
-  size?: Size;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -45,8 +46,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 });
 
 interface LinkButtonProps extends LinkProps {
-  variant?: Variant;
-  size?: Size;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
 }
 
 export function LinkButton({ variant = "halo", size = "md", className, ...props }: LinkButtonProps) {

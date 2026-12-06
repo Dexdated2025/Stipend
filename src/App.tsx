@@ -17,7 +17,20 @@ const Testnet = lazy(() => import("@/pages/app/Testnet"));
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
-    if (!hash) window.scrollTo(0, 0);
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    // A deep link such as /#developers: the section only exists once React has rendered it.
+    let tries = 0;
+    const id = window.setInterval(() => {
+      const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (el || ++tries > 20) {
+        window.clearInterval(id);
+        el?.scrollIntoView();
+      }
+    }, 50);
+    return () => window.clearInterval(id);
   }, [pathname, hash]);
   return null;
 }
@@ -25,7 +38,7 @@ function ScrollToTop() {
 function Loading() {
   return (
     <div className="flex min-h-screen items-center justify-center">
-      <span className="h-6 w-6 animate-spin rounded-full border-2 border-electric border-t-transparent" />
+      <span className="h-6 w-6 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-label="Loading" />
     </div>
   );
 }

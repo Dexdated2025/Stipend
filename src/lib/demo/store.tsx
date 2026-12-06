@@ -444,7 +444,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
                 action: settlement.status === "confirmed" ? "Settled on Base Sepolia" : "Settlement failed",
                 detail:
                   settlement.status === "confirmed"
-                    ? `${p.amount.toFixed(2)} test USDC · tx ${settlement.hash?.slice(0, 10)}…`
+                    ? `${p.amount.toFixed(2)} test USDC, tx ${settlement.hash?.slice(0, 10)}…`
                     : settlement.error ?? "Transaction failed",
               })
             : s.audit,

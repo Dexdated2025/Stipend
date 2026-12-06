@@ -4,7 +4,7 @@
 import { evaluatePayment } from "./mandate";
 import type { Agent, AuditEntry, DemoState, Payment, Sweep, Vendor } from "./types";
 
-export const DEMO_VERSION = 1;
+export const DEMO_VERSION = 2;
 const PAUSED_DAYS_AGO = 2;
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -279,7 +279,7 @@ export function createSeedState(now: Date = new Date()): DemoState {
   const initialYield = deposit * 0.9;
   const topUps = round2(initialYield - inYield);
   const sweeps: Sweep[] = [
-    { id: randomId(rng, "swp"), at: iso(nowMs - 34 * DAY), direction: "deposit", amount: deposit, note: "Treasury funded from Acme operating account" },
+    { id: randomId(rng, "swp"), at: iso(nowMs - 34 * DAY), direction: "deposit", amount: deposit, note: "Treasury funded from Halden operating account" },
     { id: randomId(rng, "swp"), at: iso(nowMs - 34 * DAY + 2 * HOUR), direction: "to_yield", amount: initialYield, note: "Initial sweep to tokenized T-bill fund" },
     { id: randomId(rng, "swp"), at: iso(nowMs - 22 * DAY), direction: "to_buffer", amount: round2(topUps * 0.3), note: "Auto top-up: buffer below target" },
     { id: randomId(rng, "swp"), at: iso(nowMs - 13 * DAY), direction: "to_buffer", amount: round2(topUps * 0.35), note: "Auto top-up: buffer below target" },
@@ -292,7 +292,7 @@ export function createSeedState(now: Date = new Date()): DemoState {
 
   agents.forEach((a) => {
     log(new Date(a.createdAt).getTime(), "you", "Agent created", `${a.name} was issued a smart wallet on Base`, a.id);
-    log(new Date(a.createdAt).getTime() + 5 * 60 * 1000, "system", "Passport issued", `Attestation signed for ${a.name} by Acme AI Labs`, a.id);
+    log(new Date(a.createdAt).getTime() + 5 * 60 * 1000, "system", "Passport issued", `Attestation signed for ${a.name} by Halden Labs`, a.id);
   });
   log(nowMs - 6 * DAY, "you", "Mandate updated", "data-buyer per-payment cap set to $2,000", agents[1].id);
   log(nowMs - 3 * DAY, "you", "Mandate updated", "lead-enricher hours set to 09:00 to 19:00", agents[5].id);
@@ -304,7 +304,7 @@ export function createSeedState(now: Date = new Date()): DemoState {
     version: DEMO_VERSION,
     seededAt: iso(nowMs),
     org: {
-      name: "Acme AI Labs",
+      name: "Halden Labs",
       webhookUrl: "https://api.acme-ai.dev/hooks/stipend",
       apiKeys: [
         { id: randomId(rng, "key", 6), label: "Production server", key: randomKey(rng), createdAt: iso(nowMs - 12 * DAY) },

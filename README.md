@@ -2,14 +2,14 @@
 
 The mandate layer for AI agents. This repo contains:
 
-- **Landing page** (`/`): hero with animated payment flow, problem, product modules (Guardrails, Passport, Sweep), how it works, built-on badges, SDK preview, design partner signup form.
+- **Landing page** (`/`): hero with the Stipend mark built live (move the agent inside its mandate), the problem as a ledger, a live console that runs the real rule engine in the browser, the three modules (Guardrails, Passport, Sweep), the SDK, what runs today versus what is simulated, and the design partner signup form.
 - **Demo dashboard** (`/app`): Overview, Agents, Agent Passport pages, Mandates editor, Payments ledger with a live payment simulator, Treasury (Sweep), Settings. All demo data is simulated in the browser and saved to localStorage. "Reset" restores it.
 - **Signup backend**: design partner signups are saved to a Supabase Postgres table with insert-only security.
 - **Testnet wallet** (`/app/testnet`): connect MetaMask (or any EIP-6963 wallet), auto-switch to Base Sepolia, see test ETH and test USDC balances, sign each agent's mandate with EIP-712 (verified in the browser and shown on its Passport), and settle approved simulator payments as real test-USDC transfers on Base Sepolia.
 
-Stack: Vite, React 19, TypeScript, Tailwind CSS 3, React Router 7, Motion (motion/react), Recharts, lucide-react. No server code. It deploys as a static site anywhere.
+Stack: Vite, React 19, TypeScript, Tailwind CSS 3, React Router 7, Motion (motion/react), Recharts, lucide-react, Astryx (the dashboard design system), Hairline (the hero figure). No server code. It deploys as a static site anywhere.
 
-Design principle: "Do we need words, or can a visual do the job?" The landing page carries about 130 words of copy. Everything else is shown with animation, diagrams and live mini-UIs.
+Design principle: "Do we need words, or can a visual do the job?" The landing page carries about 70 words of body copy. Everything else is shown with the live figure, the working console and captures of the product.
 
 ---
 
@@ -89,8 +89,8 @@ src/
   components/
     ui/                       Button, Badge, Modal, Toggle, Toast, Logo
     motion/                   Shared animation primitives
-    visuals/                  PassportCard (3D tilt), SweepTank (liquid buffer)
-    landing/                  SiteNav, Hero, HeroGate, Marquee, ProblemVisual, ProductShowcase, ScrollStory, Developers, DesignPartnerForm, SiteFooter
+    visuals/                  Hairline (the hero figure), PassportCard, SweepTank
+    landing/                  SiteNav, Hero, Problem, PaymentConsole, Modules, Developers, Today, DesignPartnerForm, SiteFooter
     app/                      AppShell (sidebar layout), Simulator, MandateFields, Shared (tables, KPI cards, feed)
   pages/
     Landing.tsx, NotFound.tsx
@@ -109,19 +109,23 @@ supabase/migrations/          SQL for the signup table
 tailwind.config.js            Brand colours and fonts. Change a hex here, it updates everywhere.
 ```
 
-## 5. Brand tokens: three colours, three jobs
+## 5. Design system: three colours, three jobs
 
 | Role | Token | Hex | Use |
 |---|---|---|---|
-| Soft | `bg`, `deep`, `surface`, `raised`, `lift` | `#141518` `#111215` `#16171B` `#1C1D22` `#23242A` | Charcoal canvas, layered, with a subtle grain overlay |
-| Bold | `tangerine` | `#FF8A1F` | Primary CTAs, the single key number, blocked states, active selection. About 5% of a screen at most |
-| Halo | `electric` | `#2B5BFF` | Light, never paint: glows, gradient borders, focus rings, chart gradients, cursor spotlight. Never a flat button fill |
+| Ink and ground | `ink`, `paper`, `paper-2`, `paper-3`, `.night` scope | `#141518` on `#F2F3F5` | Charcoal is the ink on the site's light paper, and the ground of the dark bands and the dashboard. The `.night` class flips the same tokens. |
+| The system | `accent`, `accent-ink` | `#2B5BFF` | Passed checks, approval, selection, links, focus, charts |
+| The signal | `signal`, `signal-ink` | `#FF8A1F` | The primary button, a blocked check, the approvals queue. A few percent of a screen at most |
 
-Status colours (`success`, `danger`) are desaturated so they never compete.
+No glows, gradients, glass or coloured shadows: depth comes from surface steps and hairlines.
 
-Motion lives in `src/components/motion/primitives.tsx` (Reveal, Stagger, CountUp, Magnetic, Tilt, SpotlightCard). Everything respects `prefers-reduced-motion` through `<MotionConfig reducedMotion="user">` in `main.tsx`.
+Type: Archivo (variable, set wide for headings) and IBM Plex Mono for figures, addresses and code, self-hosted from npm.
 
-Fonts: Space Grotesk (headings), Inter (body), JetBrains Mono (numbers, addresses, code), loaded from Google Fonts in `index.html`.
+Signature: the eight-check strip (`CheckStrip`), one small frame per mandate check, in the shape of the mark. It appears wherever a payment does.
+
+The hero figure is a Hairline line figure: the mark as a tray (the mandate) and a puck (the agent). The kernel in `src/lib/hairline/kernel.js` is kept as shipped; the figure is `src/lib/hairline/mandate.js`.
+
+The dashboard is built on Astryx with the Stipend theme (`src/themes/stipend/stipendTheme.ts`). After changing the theme source, run `npx astryx theme build src/themes/stipend/stipendTheme.ts`.
 
 ## 6. Editing with ChatGPT / Codex
 

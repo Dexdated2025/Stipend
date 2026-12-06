@@ -49,13 +49,13 @@ export function SignatureBadge({ agent }: { agent: Agent }) {
   if (state === "verified")
     return (
       <Badge tone="blue">
-        <BadgeCheck className="h-3 w-3" /> Signed by {shortHex(agent.ownerSignature!.signer, 6, 4)}
+        <BadgeCheck className="h-3 w-3" aria-hidden /> Signed by {shortHex(agent.ownerSignature!.signer, 6, 4)}
       </Badge>
     );
   if (state === "outdated")
     return (
       <Badge tone="orange">
-        <TriangleAlert className="h-3 w-3" /> Signature outdated
+        <TriangleAlert className="h-3 w-3" aria-hidden /> Signature outdated
       </Badge>
     );
   if (state === "invalid") return <Badge tone="red">Signature invalid</Badge>;
@@ -87,7 +87,7 @@ export function SignMandateButton({ agent, disabled }: { agent: Agent; disabled?
           )
         }
       >
-        <PenLine className="h-4 w-4" /> Connect to sign
+        <PenLine className="h-4 w-4" aria-hidden /> Connect to sign
       </Button>
     );
   }
@@ -122,7 +122,7 @@ export function SignMandateButton({ agent, disabled }: { agent: Agent; disabled?
         }
       }}
     >
-      <PenLine className="h-4 w-4" />
+      <PenLine className="h-4 w-4" aria-hidden />
       {sign.isPending ? "Confirm in wallet…" : state === "verified" ? "Re-sign" : "Sign with wallet"}
     </Button>
   );
