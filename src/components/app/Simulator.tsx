@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowUpRight, Ban, Check, CircleCheck, Hourglass, LoaderCircle, Play, RotateCcw } from "lucide-react";
+import { ArrowUpRight, Check, CircleDashed, Hourglass, LoaderCircle, Play, RotateCcw, X } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { CheckStrip, cellsFrom } from "@/components/ui/CheckStrip";
 import { Button } from "@/components/ui/Button";
@@ -44,7 +44,7 @@ export function SimulatorProvider({ children }: { children: ReactNode }) {
   );
 }
 
-const STEP_MS = 380;
+const STEP_MS = 160;
 
 function SimulatorModal({ open, onClose, initialAgentId }: { open: boolean; onClose: () => void; initialAgentId?: string }) {
   const { state, simulatePayment } = useDemo();
@@ -135,86 +135,107 @@ function SimulatorModal({ open, onClose, initialAgentId }: { open: boolean; onCl
     </>
   );
 
+  const vendorTiles = state.vendors;
+
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title="Simulate a payment"
-      description="Runs a payment request through the agent's live mandate."
+      title={result ? "Payment checked" : "Simulate a payment"}
+      description={result ? undefined : "Runs a request through the agent's live mandate, then records it."}
       footer={footer}
       size="lg"
     >
       {!result ? (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <div>
-            <label className="label" htmlFor="sim-agent">Agent</label>
-            <select id="sim-agent" className="field" value={agentId} onChange={(e) => setAgentId(e.target.value)}>
-              {state.agents.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                  {a.status !== "active" ? ` (${a.status})` : ""}
-                </option>
-              ))}
-            </select>
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="label" htmlFor="sim-agent">
+                Agent
+              </label>
+              <select id="sim-agent" className="field font-mono" value={agentId} onChange={(e) => setAgentId(e.target.value)}>
+                {state.agents.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name}
+                    {a.status !== "active" ? ` (${a.status})` : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="label" htmlFor="sim-hour">
+                Request time
+              </label>
+              <select id="sim-hour" className="field" value={String(hour)} onChange={(e) => setHour(e.target.value === "now" ? "now" : Number(e.target.value))}>
+                <option value="now">Now</option>
+                {Array.from({ length: 24 }, (_, h) => (
+                  <option key={h} value={h}>
+                    Today at {String(h).padStart(2, "0")}:00
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
+
+          <fieldset>
+            <legend className="label">Vendor</legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {vendorTiles.map((v) => {
+                const on = v.id === vendorId;
+                const allowed = agent?.mandate.allowedVendors.includes(v.id) ?? true;
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setVendorId(v.id)}
+                    className={cn(
+                      "flex min-h-[56px] flex-col items-start justify-center rounded-lg border px-3 py-2 text-left transition-colors duration-150",
+                      on ? "border-accent bg-accent/10" : "border-ink/15 hover:border-ink/35 hover:bg-ink/[0.03]",
+                    )}
+                  >
+                    <span className="text-[14px] font-medium leading-tight text-ink">{v.name}</span>
+                    <span className={cn("text-[12px] leading-tight", allowed ? "text-muted" : "text-signal-ink")}>{allowed ? v.category : "Not on the list"}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
           <div>
-            <label className="label" htmlFor="sim-vendor">Vendor</label>
-            <select id="sim-vendor" className="field" value={vendorId} onChange={(e) => setVendorId(e.target.value)}>
-              {state.vendors.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.name}
-                  {agent && !agent.mandate.allowedVendors.includes(v.id) ? " (not allowed)" : ""}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="label" htmlFor="sim-amount">Amount (USDC)</label>
+            <label className="label" htmlFor="sim-amount">
+              Amount in USDC
+            </label>
             <input
               id="sim-amount"
-              className="field font-mono"
+              className="field font-mono text-[17px]"
               inputMode="decimal"
               placeholder="0.00"
               value={amount}
               onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))}
               onKeyDown={(e) => e.key === "Enter" && run()}
             />
-            <div className="mt-2 flex flex-wrap gap-1.5">
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <span className="text-[13px] text-muted">Try</span>
               {presets.map((p) => (
                 <button
                   key={p.label}
                   type="button"
                   onClick={() => setAmount(String(p.value))}
-                  className="h-8 rounded-md border border-ink/15 px-2.5 text-[13px] text-ink-2 transition-colors duration-150 hover:border-ink/35 hover:text-ink"
+                  className="h-10 rounded-lg border border-ink/15 px-3 text-[14px] text-ink-2 transition-colors duration-150 hover:border-ink/35 hover:text-ink"
                 >
                   {p.label}, {usd(p.value)}
                 </button>
               ))}
             </div>
           </div>
-          <div>
-            <label className="label" htmlFor="sim-hour">Request time</label>
-            <select
-              id="sim-hour"
-              className="field"
-              value={String(hour)}
-              onChange={(e) => setHour(e.target.value === "now" ? "now" : Number(e.target.value))}
-            >
-              <option value="now">Now</option>
-              {Array.from({ length: 24 }, (_, h) => (
-                <option key={h} value={h}>
-                  Today at {String(h).padStart(2, "0")}:00
-                </option>
-              ))}
-            </select>
-          </div>
 
           {wallet.onChain && (
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 sm:col-span-2">
+            <div className="flex items-center justify-between gap-3 border-y border-ink/10 py-3">
               <div className="min-w-0">
-                <p className="text-sm font-medium text-ink">Settle on Base Sepolia</p>
+                <p className="text-[15px] font-medium text-ink">Settle on Base Sepolia</p>
                 <p className="truncate text-[13px] text-muted">
-                  Test USDC from {shortHex(wallet.address ?? "", 6, 4)}, balance {wallet.usdcBalance?.toFixed(2) ?? "…"}
+                  Test USDC from {shortHex(wallet.address ?? "", 6, 4)}, balance {wallet.usdcBalance?.toFixed(2) ?? "unknown"}
                 </p>
               </div>
               <Toggle checked={settlePref} onChange={setSettlePref} label="Settle approved payments on Base Sepolia" />
@@ -222,21 +243,38 @@ function SimulatorModal({ open, onClose, initialAgentId }: { open: boolean; onCl
           )}
 
           {agent && (
-            <div className="rounded-lg border border-ink/15 bg-paper p-4 sm:col-span-2">
-              <p className="text-[13px] text-muted">Mandate for <span className="font-mono text-ink">{agent.name}</span></p>
-              <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 text-[14px] text-ink sm:grid-cols-3">
-                <div><dt className="text-[13px] text-muted">Daily</dt><dd>{usd(agent.mandate.dailyLimit)}</dd></div>
-                <div><dt className="text-[13px] text-muted">30-day</dt><dd>{usd(agent.mandate.monthlyLimit)}</dd></div>
-                <div><dt className="text-[13px] text-muted">Per payment</dt><dd>{usd(agent.mandate.perTxCap)}</dd></div>
-                <div><dt className="text-[13px] text-muted">Approval above</dt><dd>{usd(agent.mandate.approvalAbove)}</dd></div>
-                <div><dt className="text-[13px] text-muted">Hours</dt><dd>{describeHours(agent.mandate)}</dd></div>
-                <div><dt className="text-[13px] text-muted">Status</dt><dd className="capitalize">{agent.status}</dd></div>
+            <div>
+              <p className="text-[14px] text-muted">
+                Mandate for <span className="font-mono text-ink">{agent.name}</span>
+              </p>
+              <dl className="mt-2 grid grid-cols-2 gap-x-6 border-t border-ink/10 sm:grid-cols-3">
+                {(
+                  [
+                    ["Daily budget", usd(agent.mandate.dailyLimit), true],
+                    ["30-day budget", usd(agent.mandate.monthlyLimit), true],
+                    ["Per-payment cap", usd(agent.mandate.perTxCap), true],
+                    ["Approval above", usd(agent.mandate.approvalAbove), true],
+                    ["Hours", describeHours(agent.mandate), false],
+                    ["Status", agent.status === "active" ? "Active" : agent.status === "paused" ? "Paused" : "Killed", false],
+                  ] as const
+                ).map(([k, v, mono]) => (
+                  <div key={k} className="border-b border-ink/10 py-2.5">
+                    <dt className="text-[13px] text-muted">{k}</dt>
+                    <dd className={cn("text-[15px] text-ink", mono && "font-mono num")}>{v}</dd>
+                  </div>
+                ))}
               </dl>
             </div>
           )}
         </div>
       ) : (
-        <SimulationResult result={result} revealed={revealed} done={done} agentName={agent?.name ?? ""} vendorName={state.vendors.find((v) => v.id === vendorId)?.name ?? ""} />
+        <SimulationResult
+          result={result}
+          revealed={revealed}
+          done={done}
+          agentName={agent?.name ?? ""}
+          vendorName={state.vendors.find((v) => v.id === vendorId)?.name ?? ""}
+        />
       )}
     </Modal>
   );
@@ -258,51 +296,51 @@ function SimulationResult({
   const { evaluation, payment } = result;
   const { state } = useDemo();
   const liveSettlement = state.payments.find((p) => p.id === payment.id)?.settlement;
-  const tone =
-    evaluation.status === "approved"
-      ? { cls: "border-ok/50 bg-ok/10 text-ok-ink", icon: <CircleCheck className="h-6 w-6" aria-hidden />, label: "Approved" }
-      : evaluation.status === "pending"
-        ? { cls: "border-accent/40 bg-accent/10 text-accent-ink", icon: <Hourglass className="h-6 w-6" aria-hidden />, label: "Pending approval" }
-        : { cls: "border-signal/50 bg-signal/10 text-signal-ink", icon: <Ban className="h-6 w-6" aria-hidden />, label: "Blocked" };
+  const title = evaluation.status === "approved" ? "Approved" : evaluation.status === "pending" ? "Waiting for a human" : "Blocked";
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[15px] text-ink-2">
-          <span className="font-mono text-ink">{agentName}</span> pays {vendorName} <span className="font-mono text-ink">{usd(payment.amount)}</span>
-        </p>
-        <CheckStrip
-          size="lg"
-          cells={cellsFrom(evaluation.checks.slice(0, revealed))}
-          label={done ? `${evaluation.checks.filter((c) => c.outcome === "pass").length} of 8 checks passed` : "Checking"}
-        />
-      </div>
+      <p className="text-[15px] text-ink-2">
+        <span className="font-mono text-ink">{agentName}</span> pays {vendorName} <span className="font-mono text-ink num">{usd(payment.amount)}</span>
+      </p>
 
-      <ol className="mt-4 divide-y divide-ink/[0.07] rounded-xl border border-ink/10">
-        {evaluation.checks.map((c, i) => (
-          <CheckRow key={c.rule} check={c} state={i < revealed ? "shown" : i === revealed ? "running" : "waiting"} />
-        ))}
-      </ol>
+      <div className="mt-4 rounded-2xl border border-ink/10 bg-paper p-5" aria-live="polite">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p
+            className={cn(
+              "font-display text-[26px] font-[560] leading-none tracking-[-0.02em] [font-stretch:112%]",
+              !done ? "text-muted" : evaluation.status === "approved" ? "text-ink" : evaluation.status === "pending" ? "text-accent-ink" : "text-signal-ink",
+            )}
+          >
+            {done ? title : "Checking"}
+          </p>
+          <CheckStrip
+            size="lg"
+            cells={cellsFrom(evaluation.checks.slice(0, revealed))}
+            label={done ? `${evaluation.checks.filter((c) => c.outcome === "pass").length} of 8 checks passed. ${evaluation.reason}` : "Checking"}
+          />
+        </div>
+        <p className="mt-2 min-h-[1.5em] text-[15px] text-ink-2">{done ? evaluation.reason : " "}</p>
 
-      <div
-        aria-live="polite"
-        className={cn(
-          "mt-4 flex items-start gap-3 rounded-xl border p-4 transition-colors duration-200",
-          done ? tone.cls : "border-ink/10 bg-paper text-muted",
-        )}
-      >
-        {done ? tone.icon : <LoaderCircle className="h-6 w-6 animate-spin" aria-hidden />}
-        <div className="min-w-0">
-          <p className="font-display text-lg font-[560] [font-stretch:112%]">{done ? tone.label : "Checking the mandate"}</p>
-          {done && <p className="mt-0.5 text-sm text-ink">{evaluation.reason}</p>}
-          {done && payment.txHash && !liveSettlement && (
-            <p className="mt-2 text-[13px] text-ink-2">
-              Logged to the Passport, paid without waiting. Demo tx <span className="font-mono">{shortHex(payment.txHash, 10, 8)}</span>
-            </p>
-          )}
-          {done && liveSettlement && <SettlementLine s={liveSettlement} />}
-          {done && evaluation.status === "pending" && (
-            <p className="mt-2 text-[13px] text-ink-2">An approver can release it from the Payments ledger.</p>
+        <ol className="mt-4 border-t border-ink/10">
+          {evaluation.checks.map((c, i) => (
+            <CheckRow key={c.rule} check={c} state={i < revealed ? "shown" : i === revealed ? "running" : "waiting"} />
+          ))}
+        </ol>
+
+        <div className="mt-4 flex flex-col gap-1 border-t border-dashed border-ink/15 pt-4 text-[13px]">
+          {done && liveSettlement ? (
+            <SettlementLine s={liveSettlement} />
+          ) : done && payment.txHash ? (
+            <span className="text-muted">
+              Paid from the cash buffer without waiting. Logged to the Passport, demo tx <span className="font-mono text-ink-2">{shortHex(payment.txHash, 10, 8)}</span>
+            </span>
+          ) : done && evaluation.status === "pending" ? (
+            <span className="text-muted">Held in the Payments ledger. An approver can release or reject it.</span>
+          ) : done ? (
+            <span className="text-muted">Nothing moved. Logged to the Passport.</span>
+          ) : (
+            <span className="text-muted">Running the mandate</span>
           )}
         </div>
       </div>
@@ -314,22 +352,22 @@ function CheckRow({ check, state }: { check: CheckT; state: "shown" | "running" 
   const shown = state === "shown";
   const fail = shown && check.outcome === "fail";
   return (
-    <li className={cn("flex items-center gap-3 px-3 py-2.5 transition-colors duration-200", fail && "bg-signal/10")}>
-      <span className="flex h-5 w-5 shrink-0 items-center justify-center">
+    <li className="grid grid-cols-[1.25rem_minmax(0,1fr)] items-center gap-x-3 gap-y-0.5 border-b border-ink/10 py-2 last:border-0 sm:grid-cols-[1.25rem_minmax(0,9.5rem)_minmax(0,1fr)]">
+      <span className="flex h-5 w-5 items-center justify-center">
         {state === "running" ? (
           <LoaderCircle className="h-4 w-4 animate-spin text-accent-ink" aria-hidden />
         ) : !shown ? (
-          <span className="h-1.5 w-1.5 rounded-full bg-ink/25" aria-hidden />
+          <CircleDashed className="h-4 w-4 text-ink/25" aria-hidden />
         ) : check.outcome === "pass" ? (
           <Check className="h-4 w-4 text-accent-ink" aria-hidden />
         ) : check.outcome === "fail" ? (
-          <Ban className="h-4 w-4 text-signal-ink" aria-hidden />
+          <X className="h-4 w-4 text-signal-ink" aria-hidden />
         ) : (
           <Hourglass className="h-4 w-4 text-accent-ink" aria-hidden />
         )}
       </span>
-      <span className={cn("w-36 shrink-0 text-sm font-medium", shown || state === "running" ? "text-ink" : "text-muted")}>{check.label}</span>
-      <span className={cn("min-w-0 truncate text-[13px]", shown ? (fail ? "text-signal-ink" : "text-ink-2") : "text-transparent")}>{check.detail}</span>
+      <span className={cn("text-[14px] font-medium", shown || state === "running" ? "text-ink" : "text-muted")}>{check.label}</span>
+      <span className={cn("col-start-2 min-w-0 text-[13px] sm:col-start-auto sm:truncate", shown ? (fail ? "text-signal-ink" : "text-ink-2") : "text-transparent")}>{check.detail}</span>
     </li>
   );
 }
@@ -346,7 +384,7 @@ function SettlementLine({ s }: { s: Settlement }) {
   return (
     <div className={cn("mt-2 flex flex-wrap items-center gap-2 text-[13px]", s.status === "failed" ? "text-signal-ink" : "text-ink-2")}>
       {(s.status === "awaiting_wallet" || s.status === "pending") && <LoaderCircle className="h-3.5 w-3.5 animate-spin text-accent-ink" aria-hidden />}
-      {s.status === "confirmed" && <Check className="h-3.5 w-3.5 text-ok-ink" aria-hidden />}
+      {s.status === "confirmed" && <Check className="h-3.5 w-3.5 text-accent-ink" aria-hidden />}
       <span>{label}</span>
       {s.hash && (
         <a href={explorerTx(s.hash)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-accent-ink hover:underline">

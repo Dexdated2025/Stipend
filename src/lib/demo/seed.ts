@@ -4,7 +4,7 @@
 import { evaluatePayment } from "./mandate";
 import type { Agent, AuditEntry, DemoState, Payment, Sweep, Vendor } from "./types";
 
-export const DEMO_VERSION = 2;
+export const DEMO_VERSION = 3;
 const PAUSED_DAYS_AGO = 2;
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -150,10 +150,10 @@ const AGENT_SEEDS: AgentSeed[] = [
 ];
 
 const TEAM = [
-  { name: "Alex Morgan", email: "alex@acme-ai.dev", role: "Owner" as const },
-  { name: "Maya Chen", email: "maya@acme-ai.dev", role: "Approver" as const },
-  { name: "Omar Haddad", email: "omar@acme-ai.dev", role: "Admin" as const },
-  { name: "Priya Raman", email: "priya@acme-ai.dev", role: "Viewer" as const },
+  { name: "Alex Morgan", email: "alex@haldenlabs.dev", role: "Owner" as const },
+  { name: "Maya Chen", email: "maya@haldenlabs.dev", role: "Approver" as const },
+  { name: "Omar Haddad", email: "omar@haldenlabs.dev", role: "Admin" as const },
+  { name: "Priya Raman", email: "priya@haldenlabs.dev", role: "Viewer" as const },
 ];
 
 export function createSeedState(now: Date = new Date()): DemoState {
@@ -305,7 +305,7 @@ export function createSeedState(now: Date = new Date()): DemoState {
     seededAt: iso(nowMs),
     org: {
       name: "Halden Labs",
-      webhookUrl: "https://api.acme-ai.dev/hooks/stipend",
+      webhookUrl: "https://api.haldenlabs.dev/hooks/stipend",
       apiKeys: [
         { id: randomId(rng, "key", 6), label: "Production server", key: randomKey(rng), createdAt: iso(nowMs - 12 * DAY) },
         { id: randomId(rng, "key", 6), label: "Staging", key: randomKey(rng), createdAt: iso(nowMs - 40 * DAY) },

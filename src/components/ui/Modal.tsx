@@ -31,13 +31,13 @@ export function Modal({ open, onClose, title, description, children, footer, siz
         header={<DialogHeader title={title} subtitle={description} onOpenChange={close} />}
         content={
           <LayoutContent>
-            <div className={cn("night bg-transparent text-ink", tone === "danger" && "-mt-px border-t-2 border-signal pt-4")}>{children}</div>
+            <div className={cn("text-ink", tone === "danger" && "-mt-px border-t-2 border-signal pt-4")}>{children}</div>
           </LayoutContent>
         }
         footer={
           footer ? (
             <LayoutFooter>
-              <div className="night flex flex-wrap justify-end gap-2 bg-transparent">{footer}</div>
+              <div className="flex flex-wrap justify-end gap-2">{footer}</div>
             </LayoutFooter>
           ) : undefined
         }
