@@ -5,6 +5,8 @@
 /* Hallmark · dropped the Tilt, Magnetic and spotlight pointer handlers, the product tab switcher, the hero gate animation and window.confirm on reset · cursor-following motion is decoration; the three modules now show at once; reset asks in the dashboard's own dialog */
 /* Hallmark · dropped -56, -60 · keyframe offsets of the old hero animation that the record read as links, never real links */
 /* Hallmark · reworded "Test event sent" to "Simulated test event" and "Invite sent" to "added to the team" · 70 names a success with no request behind it */
+/* Hallmark · app screens /app · shape: ledger workbench under the site's floating pill · bands: honesty strip, float band, dry-run console · signature: the eight-check strip on every payment · finish-review: subagent · 8 findings · 8 resolved · gap: none */
+/* Hallmark · waive 39b · the status segments are 28px inside the 36px Astryx track, which is the hit target · the payments filter keeps the design system's own control, resized only through the Stipend theme */
 /* Hallmark · swapped pricing for "what runs today" · the product has no pricing; the honest real-versus-simulated table is the proof a VC asks for */
 
 /* Cascade order. The dashboard's design system (Astryx) loads its layers into these slots. */
@@ -184,7 +186,7 @@
     @apply mb-1.5 block text-sm font-medium text-ink;
   }
   .field {
-    @apply w-full rounded-lg border border-ink/45 bg-paper-2 px-3 text-[15px] text-ink placeholder:text-muted;
+    @apply w-full rounded-lg border border-ink/55 bg-paper-2 px-3 text-[15px] text-ink placeholder:text-muted;
     min-height: 44px;
     transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
   }

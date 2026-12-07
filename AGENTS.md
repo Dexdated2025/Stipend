@@ -28,14 +28,15 @@ npm test           # vitest. Must pass before you finish.
 
 1. **Copy style:** short, plain English. **Never use em dashes** in any user-facing text. Use commas, full stops or colons.
 2. **Colours:** three brand colours, three jobs, all as tokens in `src/styles/index.css` (RGB channels) mapped in `tailwind.config.js`.
-   - Charcoal `#141518` is the ink on the site's light paper (`paper`, `paper-2`, `paper-3`, `ink`, `ink-2`, `muted`) and the ground of the dark bands and the whole dashboard (the `.night` scope flips the same tokens).
+   - Charcoal `#141518` is the ink on the site's light paper (`paper`, `paper-2`, `paper-3`, `ink`, `ink-2`, `muted`) and the ground of the dark bands (the `.night` scope flips the same tokens). The dashboard sits on the same light paper as the site, with its own charcoal bands: the honesty strip, the float band on Overview and the dry-run console on Mandates.
    - Royal electric blue `#2B5BFF` (`accent`, text in `accent-ink`) is the system: passed checks, approval, selection, links, focus, charts.
    - Tangerine `#FF8A1F` (`signal`, text in `signal-ink`) is the one thing to act on: the primary button, a blocked check, the approvals queue. A few percent of any screen.
    - No glows, gradients, glass or coloured shadows. Depth comes from surface steps and hairlines. Never write a hex in a class: use a token. Recharts takes the values in `src/lib/chart.ts`.
 3. **Buttons:** use `Button` / `LinkButton` / `buttonClass` from `src/components/ui/Button.tsx`. Variants: `primary` (tangerine, one per view), `solid` (ink), `halo` (outlined), `ghost`, `danger`. Marketing buttons are 44 to 52px tall; dashboard controls 32 to 40px.
 3a. **Type:** Archivo for everything, set wide (`font-stretch: 112%`) for headings; IBM Plex Mono only for figures, addresses and code. Sentence case everywhere: no uppercase tracked labels, no eyebrows above headings, no middle-dot meta strings, no arrows glued to link text.
 3b. **Motion:** motion answers an action (a new check, a toggle, a changed number). No scroll reveals, no loops. The one ambient loop is the hero figure's tour, which has a pause button and stops under reduced motion. Animate transform and opacity only.
-3c. **Signature:** the eight-check strip (`src/components/ui/CheckStrip.tsx`) shows the mandate's checks wherever a payment is shown. The Hairline kernel `src/lib/hairline/kernel.js` is never edited; change the figure in `src/lib/hairline/mandate.js`.
+3c. **Signature:** the eight-check strip (`src/components/ui/CheckStrip.tsx`) shows the mandate's checks wherever a payment is shown. For a stored payment, rebuild it with `cellsFromPayment()`; for a live run, use `cellsFrom()` on the engine's checks. The Hairline kernel `src/lib/hairline/kernel.js` is never edited; change the figure in `src/lib/hairline/mandate.js`.
+3d. **Dashboard layout:** pages use `PageHeader`, `Panel`, `Figure` and `PaymentLedger` from `src/components/app/Shared.tsx`. Lists are ledgers (hairline rows, mono figures right-aligned), not cards. The header is the site's floating pill; the one `primary` button in every view is Simulate payment in that pill.
 4. **Imports:** use the `@/` alias for anything under `src/`. Files inside `src/lib/demo/` import each other relatively.
 5. **Demo data:** if you change the shape of `DemoState`, bump `DEMO_VERSION` in `src/lib/demo/seed.ts` so stored browser state resets.
 6. **New mandate rules:** add the rule id to `RuleId` in `types.ts`, add the check in `evaluatePayment()` in the right order, and add a test.
@@ -59,7 +60,9 @@ npm test           # vitest. Must pass before you finish.
 | On-chain settlement | `src/lib/web3/settle.ts`, wired in `src/components/app/Simulator.tsx` |
 | Testnet page | `src/pages/app/Testnet.tsx` |
 | Signup fields / validation / Supabase call | `src/lib/signups.ts`, `src/components/landing/DesignPartnerForm.tsx`, `supabase/migrations/*` |
-| Sidebar, banner, layout | `src/components/app/AppShell.tsx` |
+| Header pill, honesty strip, layout | `src/components/app/AppShell.tsx` |
+| Ledger, page header, panels, figures | `src/components/app/Shared.tsx` |
+| Dry-run console on Mandates | `src/components/app/MandateTester.tsx` |
 | Payment simulator | `src/components/app/Simulator.tsx` |
 | Seed agents, vendors, payments | `src/lib/demo/seed.ts` |
 | KPIs and chart data | `src/lib/demo/selectors.ts` |

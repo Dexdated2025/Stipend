@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
-import type { CheckOutcome } from "@/lib/demo/types";
+import type { CheckOutcome, Payment } from "@/lib/demo/types";
+import { RULE_ORDER } from "@/lib/demo/selectors";
 
 /** The eight mandate checks, in the order the engine runs them. */
 export const CHECK_LABELS = [
@@ -58,4 +59,26 @@ export function CheckStrip({
 /** Turn an engine result into eight cells. */
 export function cellsFrom(checks: Array<{ outcome: CheckOutcome }>, total = 8): StripCell[] {
   return Array.from({ length: total }, (_, k) => checks[k]?.outcome ?? "idle");
+}
+
+/**
+ * Rebuild a stored payment's strip from its outcome and the rule that decided it.
+ * Approved: all eight pass. Blocked: passes up to the rule, then fails there.
+ * Pending: holds at the approval threshold. Rejected: a human said no at that step.
+ */
+export function cellsFromPayment(p: Pick<Payment, "status" | "rule">): StripCell[] {
+  if (p.status === "approved") return Array.from({ length: 8 }, () => "pass");
+  const at = RULE_ORDER.indexOf(p.rule ?? (p.status === "blocked" ? "agent_status" : "approval_threshold"));
+  const stop: StripCell = p.status === "pending" ? "hold" : "fail";
+  return Array.from({ length: 8 }, (_, k) => (k < at ? "pass" : k === at ? stop : "idle"));
+}
+
+/** A one-line reading of a payment's strip, for screen readers. */
+export function stripLabel(p: Pick<Payment, "status" | "rule">): string {
+  const cells = cellsFromPayment(p);
+  const passed = cells.filter((c) => c === "pass").length;
+  const at = cells.findIndex((c) => c === "fail" || c === "hold");
+  if (at < 0) return "8 of 8 checks passed";
+  const verb = p.status === "pending" ? "held for approval" : p.status === "rejected" ? "rejected" : "blocked";
+  return `${passed} of 8 checks passed, ${verb} at ${CHECK_LABELS[at].toLowerCase()}`;
 }

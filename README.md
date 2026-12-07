@@ -3,7 +3,7 @@
 The mandate layer for AI agents. This repo contains:
 
 - **Landing page** (`/`): hero with the Stipend mark built live (move the agent inside its mandate), the problem as a ledger, a live console that runs the real rule engine in the browser, the three modules (Guardrails, Passport, Sweep), the SDK, what runs today versus what is simulated, and the design partner signup form.
-- **Demo dashboard** (`/app`): Overview, Agents, Agent Passport pages, Mandates editor, Payments ledger with a live payment simulator, Treasury (Sweep), Settings. All demo data is simulated in the browser and saved to localStorage. "Reset" restores it.
+- **Demo dashboard** (`/app`): Overview, Agents, Agent Passport pages with a live Guardrails view, a Mandates editor with a dry-run console, a Payments ledger with a live payment simulator, Treasury (Sweep), Settings. All demo data is simulated in the browser and saved to localStorage. "Reset" restores it.
 - **Signup backend**: design partner signups are saved to a Supabase Postgres table with insert-only security.
 - **Testnet wallet** (`/app/testnet`): connect MetaMask (or any EIP-6963 wallet), auto-switch to Base Sepolia, see test ETH and test USDC balances, sign each agent's mandate with EIP-712 (verified in the browser and shown on its Passport), and settle approved simulator payments as real test-USDC transfers on Base Sepolia.
 
@@ -91,7 +91,7 @@ src/
     motion/                   Shared animation primitives
     visuals/                  Hairline (the hero figure), PassportCard, SweepTank
     landing/                  SiteNav, Hero, Problem, PaymentConsole, Modules, Developers, Today, DesignPartnerForm, SiteFooter
-    app/                      AppShell (sidebar layout), Simulator, MandateFields, Shared (tables, KPI cards, feed)
+    app/                      AppShell (header pill), Simulator, MandateFields, MandateTester (dry run), Shared (ledger, panels, figures)
   pages/
     Landing.tsx, NotFound.tsx
     app/                      Overview, Agents, AgentDetail, Mandates, Payments, Treasury, Settings
@@ -113,7 +113,7 @@ tailwind.config.js            Brand colours and fonts. Change a hex here, it upd
 
 | Role | Token | Hex | Use |
 |---|---|---|---|
-| Ink and ground | `ink`, `paper`, `paper-2`, `paper-3`, `.night` scope | `#141518` on `#F2F3F5` | Charcoal is the ink on the site's light paper, and the ground of the dark bands and the dashboard. The `.night` class flips the same tokens. |
+| Ink and ground | `ink`, `paper`, `paper-2`, `paper-3`, `.night` scope | `#141518` on `#F2F3F5` | Charcoal is the ink on the light paper of the site and the dashboard, and the ground of their dark bands. The `.night` class flips the same tokens. |
 | The system | `accent`, `accent-ink` | `#2B5BFF` | Passed checks, approval, selection, links, focus, charts |
 | The signal | `signal`, `signal-ink` | `#FF8A1F` | The primary button, a blocked check, the approvals queue. A few percent of a screen at most |
 

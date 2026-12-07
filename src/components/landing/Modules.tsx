@@ -177,7 +177,7 @@ function SweepControl() {
         </p>
         <div className="mt-4 flex items-baseline justify-between gap-3">
           <label htmlFor="sweep-buffer" className="inline-flex items-center gap-2 text-[15px] text-ink-2">
-            <span className="h-3 w-3 rounded-[4px] bg-signal" aria-hidden />
+            <span className="h-3 w-3 rounded-[4px] bg-ink" aria-hidden />
             Cash buffer
           </label>
           <output htmlFor="sweep-buffer" className="font-mono text-2xl text-ink num">
@@ -191,7 +191,7 @@ function SweepControl() {
           max={50}
           value={buffer}
           onChange={(e) => setBuffer(Number(e.target.value))}
-          className="mt-1 h-11 w-full cursor-pointer accent-signal"
+          className="mt-1 h-11 w-full cursor-pointer accent-ink"
         />
         <dl className="mt-1 grid grid-cols-2 gap-4">
           <div>
